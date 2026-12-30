@@ -1,0 +1,3013 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,viewport-fit=cover">
+<title>Creator Studio</title>
+<style>
+:root{--bg:#0E1015;--panel:#161922;--glass:rgba(22,25,34,.78);--text:#E9EBF1;--muted:#8D94A6;--accent:#4F7CFF;--line:#272C39;
+  --safe-t:calc(var(--tg-safe-area-inset-top,env(safe-area-inset-top,0px)) + var(--tg-content-safe-area-inset-top,0px));
+  --safe-b:calc(var(--tg-safe-area-inset-bottom,env(safe-area-inset-bottom,0px)) + var(--tg-content-safe-area-inset-bottom,0px))}
+:root[data-theme=light]{--bg:#F2F3F6;--panel:#fff;--glass:rgba(255,255,255,.82);--text:#171A21;--muted:#646B7C;--line:#DADDE5}
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+[hidden]{display:none!important}
+html,body{height:100%;overflow:hidden;overscroll-behavior:none;background:var(--bg);color:var(--text);
+  font:14px/1.3 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+body{position:fixed;inset:0}
+#app{height:var(--app-h,100dvh);max-width:560px;margin:0 auto;display:flex;flex-direction:column;
+  padding:var(--safe-t) env(safe-area-inset-right) var(--safe-b) env(safe-area-inset-left)}
+button,input{font:inherit;color:inherit}
+button{min-width:44px;min-height:44px;border:0;border-radius:12px;background:transparent;cursor:pointer;padding:0 10px;white-space:nowrap}
+button:disabled{opacity:.35;cursor:default}
+button.on{background:color-mix(in srgb,var(--accent) 22%,transparent);color:var(--accent)}
+button.primary{background:var(--accent);color:#fff;font-weight:600}
+button:focus-visible,input:focus-visible{outline:2px solid var(--accent)}
+header{display:flex;gap:2px;padding:4px 8px;align-items:center}
+#export{margin-left:auto}
+#stage{flex:1;min-height:0;display:flex;align-items:center;justify-content:center;padding:4px 8px;touch-action:none;user-select:none}
+#view{max-width:100%;max-height:100%;border-radius:12px;touch-action:none;background:#000}
+#empty{aspect-ratio:9/16;height:100%;max-width:100%;border:1.5px dashed var(--line);border-radius:16px;display:flex;flex-direction:column;
+  align-items:center;justify-content:center;gap:12px;color:var(--muted);cursor:pointer;background:var(--panel)}
+.big{font-size:40px;color:var(--accent)}
+.glass{background:var(--glass);backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px);border-top:1px solid var(--line)}
+#panel{padding:6px 12px;height:196px;overflow-y:auto;overscroll-behavior:contain;touch-action:pan-y}
+#tabs{display:flex;overflow-x:auto;touch-action:pan-x;overscroll-behavior:contain;padding:4px 8px;gap:4px}
+#tabs button{flex:1 0 auto}
+.chips{display:flex;gap:6px;overflow-x:auto;touch-action:pan-x;overscroll-behavior:contain;padding-bottom:4px}
+.chips button{border:1px solid var(--line);flex:0 0 auto}
+.row{display:flex;align-items:center;gap:8px;min-height:44px}
+.row>span{width:110px;color:var(--muted);flex:0 0 auto}
+.row output{min-width:38px;text-align:right;font-variant-numeric:tabular-nums;color:var(--muted)}
+input[type=range]{flex:1;min-width:0;height:44px;accent-color:var(--accent);touch-action:pan-y}
+input[type=text]{flex:1;min-height:44px;border-radius:12px;border:1px solid var(--line);background:var(--panel);padding:0 12px;font-size:16px}
+.hint{color:var(--muted);font-size:12px;padding:4px 0}
+#timeline{padding:0 12px}
+#toast{position:fixed;left:50%;transform:translateX(-50%);top:calc(var(--safe-t) + 56px);background:var(--panel);border:1px solid var(--line);
+  border-radius:12px;padding:10px 14px;max-width:90%;z-index:9}
+@media (max-height:620px){#panel{height:148px}}
+
+#result{z-index:10!important;position:fixed;inset:0;z-index:8;background:var(--bg);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;
+  padding:calc(var(--safe-t) + 12px) 12px calc(var(--safe-b) + 12px)}
+#result img,#result video{max-width:100%;max-height:70%;border-radius:12px;-webkit-touch-callout:default;user-select:auto}
+#result .row{flex-wrap:wrap;justify-content:center}
+/* v2 */
+#tabs{background:var(--panel);border-top:1px solid var(--line);scrollbar-width:none;gap:2px}
+#tabs button{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;min-width:62px;min-height:54px;font-size:11px;color:var(--muted)}
+#tabs button.on{color:var(--accent)}
+svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+.glass{border-radius:20px 20px 0 0}
+.chips,.cards{scrollbar-width:none}
+.cards{display:flex;gap:8px;overflow-x:auto;touch-action:pan-x;overscroll-behavior:contain;padding:2px}
+.card{display:flex;flex-direction:column;align-items:center;gap:4px;padding:0;min-width:68px;flex:0 0 auto;font-size:11px;color:var(--muted)}
+.card canvas{width:64px;height:92px;object-fit:cover;border-radius:12px;background:var(--line)}
+.card.on{background:none;color:var(--text);font-weight:600}
+.card.on canvas{outline:2px solid var(--accent);outline-offset:-2px}
+.chips button{border-radius:999px;background:var(--panel)}
+.chips button.on{background:color-mix(in srgb,var(--accent) 22%,var(--panel));border-color:var(--accent)}
+
+/* v3 */
+header{padding:4px}
+header button{padding:0 6px}
+.change{justify-content:space-between;border-bottom:1px solid var(--line)}
+.change>span{width:auto;flex:1;color:var(--text)}
+.swatch{width:44px;flex:0 0 auto;background:var(--c)!important;border-radius:50%!important;border:3px solid var(--panel)!important}
+.swatch.on{outline:2px solid var(--accent)}
+#gallery{position:fixed;inset:0;z-index:7;background:var(--bg);overflow-y:auto;overscroll-behavior:contain;
+  padding:calc(var(--safe-t) + 8px) 12px calc(var(--safe-b) + 12px)}
+#gallery>.row{justify-content:space-between}
+.grid{display:grid;grid-template-columns:repeat(2,1fr);gap:10px}
+.work{background:var(--panel);border-radius:14px;padding:6px}
+.work .shot{width:100%;padding:0}
+.work img{width:100%;aspect-ratio:4/5;object-fit:contain;display:block}
+.work .row{justify-content:space-between}
+#collageStart{border:1px solid var(--line);color:var(--text)}
+#tabs button[hidden]{display:none}
+</style>
+<script src="https://telegram.org/js/telegram-web-app.js"></script>
+</head>
+<body>
+<div id="app">
+  <header>
+    <button id="close" aria-label="Сбросить">✕</button>
+    <button id="undo" aria-label="Назад" disabled>↶</button>
+    <button id="redo" aria-label="Вперёд" disabled>↷</button>
+    <button id="compare" disabled>До/После</button>
+    <button id="library" aria-label="Библиотека">▦</button>
+    <button id="theme" aria-label="Тема">◐</button>
+    <button id="export" class="primary" disabled>Экспорт</button>
+  </header>
+
+  <main id="stage">
+    <label id="empty">
+      <span class="big">＋</span>Выбрать фото или видео
+      <input id="file" type="file" accept="image/*,video/*" hidden>
+      <button id="collageStart" type="button">▦ Сделать коллаж</button>
+    </label>
+    <input id="extra" type="file" accept="image/*" hidden>
+    <input id="collage" type="file" accept="image/*" multiple hidden>
+    <input id="music" type="file" accept="audio/*,video/mp4" hidden>
+    <canvas id="view" hidden></canvas>
+  </main>
+
+  <section id="timeline" hidden>
+    <div class="row">
+      <button id="play" aria-label="Пуск">▶</button>
+      <input id="seek" type="range" min="0" max="1" step="0.01" value="0" aria-label="Позиция">
+      <output id="time">0.0</output>
+    </div>
+    <div class="row">
+      <button id="trimIn">[ Начало</button>
+      <button id="trimOut">Конец ]</button>
+      <output id="trim"></output>
+    </div>
+  </section>
+
+  <section id="panel" class="glass"></section>
+
+  <nav id="tabs">
+    <button data-tab="looks" class="on"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l2.2 5.8L20 11l-5.8 2.2L12 19l-2.2-5.8L4 11l5.8-2.2z"/></svg><span>Тренды</span></button>
+    <button data-tab="effects"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20L15 9M14 4v3M19 9h3M18 5l2-2M19 14v3"/></svg><span>Эффекты</span></button>
+    <button data-tab="presets"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="10" r="5.5"/><circle cx="15" cy="14" r="5.5"/></svg><span>Фильтры</span></button>
+    <button data-tab="color"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h10M18 7h2M4 17h4M12 17h8"/><circle cx="16" cy="7" r="2"/><circle cx="10" cy="17" r="2"/></svg><span>Цвет</span></button>
+    <button data-tab="retouch"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><path d="M9 10h.01M15 10h.01M8.5 14.5q3.5 3 7 0"/></svg><span>Ретушь</span></button>
+    <button data-tab="mask"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8" stroke-dasharray="3 3"/></svg><span>Маска</span></button>
+    <button data-tab="frame"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 3v14h14M3 7h14v14"/></svg><span>Кадр</span></button>
+    <button data-tab="text"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 6h14M12 6v13"/></svg><span>Текст</span></button>
+    <button data-tab="stickers"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 4h14v9l-7 7H5z"/><path d="M19 13h-7v7M9 9h.01M14 9h.01"/></svg><span>Стикеры</span></button>
+    <button data-tab="draw"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20c4 0 4-4 4-4l10-11 2 2L9 17s0 3-5 3"/></svg><span>Рисовать</span></button>
+    <button data-tab="changes"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 7h11M9 12h11M9 17h11M4 7h.01M4 12h.01M4 17h.01"/></svg><span>Правки</span></button>
+    <button data-tab="video" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="6" width="13" height="12" rx="2"/><path d="M16 10l5-3v10l-5-3"/></svg><span>Видео</span></button>
+  </nav>
+  <div id="toast" role="status" hidden></div>
+</div>
+<script>window.CS_STATIC = true;</script>
+<script>
+(() => {
+  var __defProp = Object.defineProperty;
+  var __export = (target, all) => {
+    for (var name in all)
+      __defProp(target, name, { get: all[name], enumerable: true });
+  };
+
+  // web/js/telegram.js
+  var tg = window.Telegram?.WebApp?.platform && window.Telegram.WebApp.platform !== "unknown" ? window.Telegram.WebApp : null;
+  var since = (v) => !!tg?.isVersionAtLeast(v);
+  var root = document.documentElement;
+  var themeMode = "auto";
+  try {
+    themeMode = localStorage.getItem("theme") || "auto";
+  } catch {
+  }
+  function applyTheme() {
+    const system = tg?.colorScheme || (matchMedia("(prefers-color-scheme: light)").matches ? "light" : "dark");
+    const theme = themeMode === "auto" ? system : themeMode;
+    root.dataset.theme = theme;
+    const accent = themeMode === "auto" && tg?.themeParams?.button_color;
+    accent ? root.style.setProperty("--accent", accent) : root.style.removeProperty("--accent");
+    if (since("6.1")) {
+      const bg = theme === "light" ? "#F2F3F6" : "#0E1015";
+      tg.setHeaderColor(bg);
+      tg.setBackgroundColor(bg);
+    }
+  }
+  function cycleTheme() {
+    themeMode = { auto: "dark", dark: "light", light: "auto" }[themeMode];
+    try {
+      localStorage.setItem("theme", themeMode);
+    } catch {
+    }
+    applyTheme();
+    return themeMode;
+  }
+  function applyViewport() {
+    const typing = document.activeElement?.matches("input[type=text]");
+    const h = typing ? window.visualViewport?.height ?? tg?.viewportHeight : tg?.viewportStableHeight || window.innerHeight;
+    if (h) root.style.setProperty("--app-h", `${Math.round(h)}px`);
+  }
+  function init({ onBack, onActive, onExport }) {
+    applyTheme();
+    applyViewport();
+    window.visualViewport?.addEventListener("resize", applyViewport);
+    window.addEventListener("resize", applyViewport);
+    document.addEventListener("focusin", applyViewport);
+    document.addEventListener("focusout", () => setTimeout(applyViewport, 100));
+    document.addEventListener("visibilitychange", () => onActive(!document.hidden));
+    if (!tg) return;
+    tg.ready();
+    tg.expand();
+    if (since("7.7")) tg.disableVerticalSwipes();
+    tg.onEvent("themeChanged", applyTheme);
+    tg.onEvent("viewportChanged", applyViewport);
+    if (since("8.0")) {
+      tg.onEvent("activated", () => onActive(true));
+      tg.onEvent("deactivated", () => onActive(false));
+    }
+    tg.BackButton.onClick(onBack);
+    tg.MainButton.onClick(onExport);
+  }
+  var startParam = () => tg?.initDataUnsafe?.start_param ?? new URLSearchParams(location.search).get("startapp");
+  var haptic = (kind = "light") => {
+    if (!since("6.1")) return;
+    ["success", "error", "warning"].includes(kind) ? tg.HapticFeedback.notificationOccurred(kind) : tg.HapticFeedback.impactOccurred(kind);
+  };
+  function chrome({ loaded, dirty }) {
+    if (!tg) return;
+    if (since("6.1")) loaded ? tg.BackButton.show() : tg.BackButton.hide();
+    if (since("6.2")) dirty ? tg.enableClosingConfirmation() : tg.disableClosingConfirmation();
+    if (loaded) tg.MainButton.setText("Экспорт").show();
+    else tg.MainButton.hide();
+  }
+  function progress(text) {
+    if (!tg) return;
+    if (text) {
+      tg.MainButton.setText(text);
+      tg.MainButton.showProgress(false);
+    } else {
+      tg.MainButton.hideProgress();
+      tg.MainButton.setText("Экспорт");
+      tg.MainButton.enable();
+    }
+  }
+  var confirm = (msg) => new Promise((res) => since("6.2") ? tg.showConfirm(msg, res) : res(window.confirm(msg)));
+  var cloud = (method, ...args) => new Promise((res, rej) => tg.CloudStorage[method](...args, (err, val) => err ? rej(err) : res(val)));
+  async function saveDraft(json) {
+    try {
+      localStorage.setItem("draft", json);
+    } catch {
+    }
+    if (!since("6.9")) return;
+    const parts = json.match(/[\s\S]{1,4000}/g) ?? [];
+    if (parts.length > 20) return;
+    for (const [i, p] of parts.entries()) await cloud("setItem", `draft_${i}`, p);
+    await cloud("setItem", "draft_n", String(parts.length));
+  }
+  async function loadDraft() {
+    let local = null, remote = null;
+    try {
+      local = JSON.parse(localStorage.getItem("draft"));
+    } catch {
+    }
+    try {
+      if (since("6.9")) {
+        const n = Number(await cloud("getItem", "draft_n"));
+        let s = "";
+        for (let i = 0; i < n; i++) s += await cloud("getItem", `draft_${i}`);
+        if (s) remote = JSON.parse(s);
+      }
+    } catch {
+    }
+    return (remote?.at ?? 0) > (local?.at ?? 0) ? remote : local;
+  }
+
+  // web/js/state.js
+  var ASPECTS = { "9:16": 9 / 16, "4:5": 4 / 5, "3:4": 3 / 4, "4:3": 4 / 3, "2:3": 2 / 3, "1:1": 1, "16:9": 16 / 9, "Ориг.": 0 };
+  var initialDoc = () => ({
+    preset: "none",
+    fx: {},
+    bpm: 120,
+    stamp: false,
+    titleStyle: "outline",
+    titlePos: "bottom",
+    p: {
+      intensity: 1,
+      exposure: 0,
+      brightness: 0,
+      contrast: 0,
+      saturation: 0,
+      warmth: 0,
+      highlights: 0,
+      shadows: 0,
+      fade: 0,
+      hue: 0,
+      tint: 0,
+      vibrance: 0,
+      clarity: 0,
+      curveS: 0,
+      curveM: 0,
+      curveH: 0,
+      vignette: 0,
+      grain: 0,
+      sharp: 0,
+      blur: 0,
+      skin: 0
+    },
+    scope: "all",
+    mask: { ops: [], feather: 0.25, invert: false },
+    warps: [],
+    retouch: [],
+    bgMode: "blur",
+    objects: [],
+    border: "none",
+    hd: 0,
+    titleTime: "all",
+    orient: { rot: 0, flip: false },
+    look: null,
+    frame: { aspect: "9:16", zoom: 1, x: 0, y: 0, angle: 0, fit: "fill" },
+    video: { in: 0, out: null, fade: false, speed: 1, splits: [], removed: [], transition: "none", volume: 1, music: 0.8 },
+    title: ""
+  });
+  var History = class {
+    constructor() {
+      this.reset(initialDoc());
+    }
+    reset(doc2) {
+      this.doc = doc2;
+      this.stack = [JSON.stringify(doc2)];
+      this.i = 0;
+    }
+    commit() {
+      const s = JSON.stringify(this.doc);
+      if (s === this.stack[this.i]) return false;
+      this.stack.splice(this.i + 1, Infinity, s);
+      if (this.stack.length > 100) this.stack.shift();
+      this.i = this.stack.length - 1;
+      return true;
+    }
+    go(d) {
+      const i = this.i + d;
+      if (i < 0 || i >= this.stack.length) return false;
+      this.i = i;
+      this.doc = JSON.parse(this.stack[i]);
+      return true;
+    }
+    get canUndo() {
+      return this.i > 0;
+    }
+    get canRedo() {
+      return this.i < this.stack.length - 1;
+    }
+  };
+
+  // web/js/presets.js
+  var clamp = (v) => Math.min(1, Math.max(0, v));
+  var luma = (r, g, b) => 0.2126 * r + 0.7152 * g + 0.0722 * b;
+  var sat = (c, k) => {
+    const l = luma(...c);
+    return c.map((v) => l + (v - l) * k);
+  };
+  var curve = (c, k) => c.map((v) => v + (v * v * (3 - 2 * v) - v) * k);
+  var PRESETS = {
+    none: ["Оригинал", (c) => c],
+    cinema: ["Кино", (c) => {
+      const l = luma(...c), t = l - 0.5;
+      return curve([c[0] + t * 0.14, c[1] + 0.01, c[2] - t * 0.14], 0.45);
+    }],
+    warm: ["Тёплый", ([r, g, b]) => [r * 1.07 + 0.01, g * 1.01, b * 0.9]],
+    cool: ["Холодный", ([r, g, b]) => [r * 0.91, g, b * 1.08 + 0.01]],
+    film: ["Плёнка", (c) => sat(c, 0.82).map((v, i) => 0.07 + v * 0.88 + (i === 0 ? 0.015 : 0))],
+    mono: ["Ч/Б", (c) => curve(sat(c, 0), 0.35)],
+    vivid: ["Сочный", (c) => curve(sat(c, 1.3), 0.3)],
+    y2016: ["2016", (c) => curve(sat(c, 1.18), 0.2).map((v, i) => 0.06 + v * 0.9 + [0.05, -0.015, 0.035][i])],
+    digicam: ["Цифровик", (c) => curve(c, 0.5).map((v, i) => v * [0.98, 1.02, 1.07][i] + 0.015)],
+    pastel: ["Пастель", (c) => sat(c, 0.75).map((v, i) => 0.1 + v * 0.88 + [0.015, 0, 0.02][i])],
+    bleach: ["Выбеленный", (c) => curve(sat(c, 0.45), 0.7)],
+    soft: ["Мягкий", (c) => sat(c, 0.92).map((v) => Math.pow(v, 0.9) * 0.97 + 0.015)]
+  };
+  var LUT_SIZE = 33;
+  function buildLut(name) {
+    const n = LUT_SIZE, fn = PRESETS[name]?.[1] ?? PRESETS.none[1], data = new Uint8Array(n * n * n * 4);
+    let o = 0;
+    for (let b = 0; b < n; b++) for (let g = 0; g < n; g++) for (let r = 0; r < n; r++) {
+      const c = fn([r / (n - 1), g / (n - 1), b / (n - 1)]);
+      data.set([...c.map((v) => Math.round(clamp(v) * 255)), 255], o);
+      o += 4;
+    }
+    return data;
+  }
+
+  // web/js/fx.js
+  var FX = [
+    ["glow", "Свечение"],
+    ["dream", "Мечта"],
+    ["leak", "Засветка"],
+    ["flashlook", "Вспышка"],
+    ["dust", "Пыль"],
+    ["vhs", "VHS"],
+    ["rgb", "RGB-сдвиг"],
+    ["glitch", "Глитч"],
+    ["prism", "Призма"],
+    ["zoomblur", "Зум-блюр"],
+    ["motion", "Смаз"],
+    ["fisheye", "Рыбий глаз"],
+    ["mirror", "Зеркало"],
+    ["kaleido", "Калейдоскоп"],
+    ["wave", "Волна"],
+    ["pixel", "Пиксели"],
+    ["halftone", "Комикс"],
+    ["sketch", "Набросок"],
+    ["emboss", "Рельеф"],
+    ["poster", "Постер"],
+    ["threshold", "Трафарет"],
+    ["duotone", "Дуотон"],
+    ["thermal", "Тепловизор"],
+    ["invert", "Негатив"],
+    ["frame", "Рамка"],
+    ["hdr", "HDR"],
+    ["flare", "Блик"],
+    ["snow", "Снег"],
+    ["disperse", "Дисперсия"],
+    ["sparkle", "Искры"],
+    ["pulse", "Пульс в бит", true],
+    ["shake", "Тряска", true],
+    ["strobe", "Вспышки в бит", true]
+  ];
+  var FX_SHADER = `#version 300 es
+precision highp float;
+in vec2 vUv; out vec4 o;
+uniform sampler2D uTex, uMask, uTitle; uniform vec2 uRes;
+uniform float uTime, uBpm, uFade, uFlash, uPunch; uniform bool uLocal, uInvert, uHasTitle, uOn;
+${FX.map(([id]) => `uniform float fx_${id};`).join("\n")}
+float hash(vec2 p){ return fract(sin(dot(p,vec2(12.9898,78.233)))*43758.5453); }
+float luma(vec3 c){ return dot(c,vec3(.2126,.7152,.0722)); }
+vec3 tx(vec2 p){ return texture(uTex,p).rgb; }
+void main(){
+  vec2 uv = vec2(vUv.x, 1.0-vUv.y), p = uv;
+  vec2 asp = uRes/max(uRes.x,uRes.y), px = 1.0/(asp*1080.0);
+  float beat = fract(uTime*uBpm/60.0), hit = exp(-beat*7.0), tick = floor(uTime*12.0);
+  vec3 c = tx(uv);
+  if(uOn){
+    // искажения координат
+    p = 0.5 + (p-0.5)*(1.0 - 0.3*uPunch);
+    p = 0.5 + (p-0.5)*(1.0 - 0.16*fx_pulse*hit);
+    p = 0.5 + (p-0.5)*(1.0 - 0.07*fx_shake) + (vec2(hash(vec2(floor(uTime*24.0),1.0)),hash(vec2(floor(uTime*24.0),2.0)))-0.5)*0.05*fx_shake;
+    if(fx_mirror>0.0 && p.x>0.5) p.x = mix(p.x, 1.0-p.x, step(0.01,fx_mirror));
+    if(fx_kaleido>0.0){ vec2 d=(p-0.5)*asp; float n=floor(3.0+fx_kaleido*6.0), s=6.28318/n;
+      float a=abs(mod(atan(d.y,d.x),s)-s*0.5); p = 0.5 + vec2(cos(a),sin(a))*length(d)/asp; p = 1.0-abs(1.0-mod(p,2.0)); }
+    if(fx_fisheye>0.0){ vec2 d=(p-0.5)*asp; float r2=dot(d,d); d *= (1.0+fx_fisheye*1.4*r2)/(1.0+fx_fisheye*0.45); p=0.5+d/asp; }
+    p.x += sin(p.y*28.0+uTime*4.0)*0.02*fx_wave;
+    if(fx_pixel>0.0){ vec2 n = asp*mix(220.0,30.0,fx_pixel); p = (floor(p*n)+0.5)/n; }
+    float band = hash(vec2(floor(p.y*28.0),tick));
+    if(band > 1.0-fx_glitch*0.3) p.x += (hash(vec2(band,tick))-0.5)*0.25*fx_glitch;
+    p.x += (hash(vec2(floor(uv.y*240.0),tick))-0.5)*0.008*fx_vhs;
+    c = tx(p);
+    // оптика
+    float split = fx_rgb*0.018 + fx_vhs*0.006 + fx_glitch*0.012;
+    if(split>0.0){ c.r = tx(p+vec2(split,0)).r; c.b = tx(p-vec2(split,0)).b; }
+    if(fx_prism>0.0){ vec2 d=(p-0.5)*fx_prism*0.05; c.r=tx(p-d).r; c.b=tx(p+d).b; }
+    if(fx_zoomblur>0.0){ vec3 s=vec3(0); float e=smoothstep(0.1,0.6,length((uv-0.5)*asp));
+      for(int i=0;i<16;i++) s+=tx(0.5+(p-0.5)*(1.0-float(i)/16.0*0.18*fx_zoomblur*e)); c=s/16.0; }
+    if(fx_motion>0.0){ vec3 s=vec3(0); for(int i=0;i<16;i++) s+=tx(p+vec2((float(i)/15.0-0.5)*0.09*fx_motion,0)); c=s/16.0; }
+    if(fx_glow+fx_dream>0.0){ vec3 s=vec3(0);
+      for(int i=1;i<=32;i++){ float a=float(i)*2.399963, r=sqrt(float(i)/32.0); s+=tx(p+vec2(cos(a),sin(a))*r*px*28.0); }
+      s/=32.0;
+      c = 1.0-(1.0-c)*(1.0-max(s-0.45,0.0)*1.6*fx_glow);
+      c = mix(c, 1.0-(1.0-c)*(1.0-s*0.45), fx_dream); }
+    if(fx_hdr>0.0){ vec3 s=vec3(0); for(int i=1;i<=32;i++){ float a=float(i)*2.399963, r=sqrt(float(i)/32.0); s+=tx(p+vec2(cos(a),sin(a))*r*px*40.0); }
+      s/=32.0; float l=luma(c); c += (c-s)*0.9*fx_hdr; c += ((1.0-smoothstep(0.0,0.6,l))*0.18 - smoothstep(0.6,1.0,l)*0.12)*fx_hdr; c=mix(vec3(luma(c)),c,1.0+0.25*fx_hdr); }
+    if(fx_disperse>0.0){ vec2 cell=floor(p*asp*55.0); float side=smoothstep(0.45,1.0,p.x+(hash(cell)-0.5)*0.5);
+      if(hash(cell+7.0) < side*fx_disperse) c = tx(p-vec2(0.18*hash(cell+3.0)*fx_disperse, 0.04*(hash(cell+5.0)-0.5))); }
+    // стилизация
+    if(fx_sketch+fx_emboss>0.0){
+      vec2 q=px*1.5; float tl=luma(tx(p-q)), br=luma(tx(p+q)), tr=luma(tx(p+vec2(q.x,-q.y))), bl=luma(tx(p+vec2(-q.x,q.y)));
+      float edge = length(vec2(br-tl, tr-bl));
+      c = mix(c, vec3(1.0-clamp(edge*4.0,0.0,1.0)), fx_sketch);
+      c = mix(c, vec3(0.5+(br-tl)*2.5), fx_emboss); }
+    c = mix(c, floor(c*4.0+0.5)/4.0, fx_poster);
+    c = mix(c, vec3(step(0.5,luma(c))), fx_threshold);
+    if(fx_halftone>0.0){ vec2 g=uv*asp*110.0; g=mat2(0.707,-0.707,0.707,0.707)*g;
+      float dotv = step(length(fract(g)-0.5), sqrt(1.0-luma(c))*0.68);
+      c = mix(c, (floor(c*4.0+0.5)/4.0+0.12)*(1.0-dotv*0.6), fx_halftone); }
+    c = mix(c, mix(vec3(0.13,0.08,0.38), vec3(1.0,0.78,0.55), luma(c)), fx_duotone);
+    if(fx_thermal>0.0){ float l=luma(c); vec3 h=clamp(1.5-abs(vec3(l*4.0)-vec3(3.0,2.0,1.0)),0.0,1.0); c=mix(c,h,fx_thermal); }
+    c = mix(c, 1.0-c, fx_invert);
+    // наложения
+    if(fx_vhs>0.0){ c *= 1.0 - fx_vhs*0.16*step(0.5,fract(uv.y*asp.y*270.0)); c += (hash(floor(uv*asp*500.0)+tick)-0.5)*0.12*fx_vhs; }
+    if(fx_leak>0.0){ float a=1.0-smoothstep(0.0,0.75,length((uv-vec2(0.02+0.1*sin(uTime*0.8),0.2))*asp));
+      float b=1.0-smoothstep(0.0,0.6,length((uv-vec2(1.0,0.85))*asp));
+      c = 1.0-(1.0-c)*(1.0-(vec3(1.0,0.38,0.12)*a+vec3(1.0,0.2,0.45)*b)*0.7*fx_leak); }
+    if(fx_flashlook>0.0){ float f=1.0-smoothstep(0.05,0.75,length((uv-vec2(0.5,0.45))*asp));
+      c = c*(1.0+fx_flashlook*(0.55*f-0.3*(1.0-f))); }
+    if(fx_dust>0.0){ vec2 g=uv*asp*90.0; float h=hash(floor(g)+tick*7.0);
+      if(h>0.985) c = mix(c, vec3(step(0.9925,h)), fx_dust*(1.0-smoothstep(0.1,0.4,length(fract(g)-0.5)))); }
+    if(fx_flare>0.0){ vec2 d=(uv-vec2(0.78,0.16))*asp; float core=exp(-dot(d,d)*90.0), halo=exp(-pow(length(d)-0.16,2.0)*900.0)*0.35;
+      float streak=exp(-abs(d.y)*120.0)*exp(-abs(d.x)*4.0);
+      c = 1.0-(1.0-c)*(1.0-clamp((vec3(1.0,0.85,0.6)*(core+streak*0.8)+vec3(0.5,0.7,1.0)*halo)*fx_flare,0.0,1.0)); }
+    if(fx_snow>0.0){ for(int i=0;i<3;i++){ float k=float(i)+1.0; vec2 g=uv*asp*(14.0*k); g.y -= uTime*(0.8+0.4*k); g.x += sin(uTime+g.y)*0.3;
+        vec2 id=floor(g), f=fract(g)-0.5-(vec2(hash(id),hash(id+4.0))-0.5)*0.6;
+        if(hash(id+9.0)>0.6) c=mix(c,vec3(1),fx_snow*(1.0-smoothstep(0.04,0.13,length(f)))); } }
+    if(fx_sparkle>0.0){ vec2 g=uv*asp*9.0, id=floor(g), f=fract(g)-0.5-(vec2(hash(id+1.0),hash(id+2.0))-0.5)*0.5;
+      if(hash(id+floor(uTime*3.0))>0.82){ float s=exp(-abs(f.x)*45.0)*exp(-abs(f.y)*7.0)+exp(-abs(f.y)*45.0)*exp(-abs(f.x)*7.0); c += vec3(1.0,0.96,0.85)*s*fx_sparkle; } }
+    c = mix(c, vec3(1), hit*fx_strobe*0.8);
+    c = mix(c, vec3(1), uFlash);
+    if(fx_frame>0.0){ vec2 e=min(uv,1.0-uv)*asp; if(min(e.x,e.y)<0.045*fx_frame || (1.0-uv.y)*asp.y<0.13*fx_frame) c=vec3(0.96,0.95,0.92); }
+  }
+  if(uLocal){ float m=texture(uMask,uv).r; if(uInvert) m=1.0-m; c = mix(tx(uv), c, m); }
+  if(uHasTitle){ vec4 t = texture(uTitle,uv); c = c*(1.0-t.a)+t.rgb; }
+  o = vec4(clamp(c,0.0,1.0)*uFade,1);
+}`;
+  var LOOKS = {
+    sunset: ["Закат", { preset: "warm", p: { exposure: 0.1, highlights: -0.3, shadows: 0.25, warmth: 0.35 }, fx: { glow: 0.4 } }],
+    digicam: ["Цифровик", { preset: "digicam", p: { grain: 0.3, sharp: 0.35 }, fx: { flashlook: 0.7 }, stamp: true }],
+    y2016: ["Как в 2016", { preset: "y2016", p: { saturation: 0.15, fade: 0.25, vignette: 0.3 }, fx: { leak: 0.3 } }],
+    film: ["Плёнка", { preset: "film", p: { grain: 0.45, fade: 0.2, highlights: -0.3 }, fx: { dust: 0.4, leak: 0.25 } }],
+    clean: ["Чистый", { preset: "none", p: { exposure: 0.08, shadows: 0.2, highlights: -0.15, sharp: 0.2 } }],
+    moody: ["Moody", { preset: "cinema", p: { exposure: -0.15, contrast: 0.3, highlights: -0.45, saturation: -0.2, vignette: 0.45 } }],
+    airy: ["Воздух", { preset: "pastel", p: { exposure: 0.2, contrast: -0.25, shadows: 0.45 }, fx: { dream: 0.35 } }],
+    vhs: ["VHS 90-х", { preset: "film", p: { saturation: 0.2, blur: 0.08 }, fx: { vhs: 0.8 }, stamp: true }],
+    polaroid: ["Полароид", { preset: "soft", p: { fade: 0.3, warmth: 0.15 }, fx: { frame: 1 } }],
+    comic: ["Комикс", { preset: "vivid", p: { contrast: 0.2 }, fx: { halftone: 1 } }],
+    beat: ["Под бит", { preset: "vivid", p: {}, fx: { pulse: 0.8, strobe: 0.35, rgb: 0.25 } }, true],
+    glitch: ["Глитч-эдит", { preset: "cool", p: { contrast: 0.2 }, fx: { glitch: 0.6, shake: 0.35 } }, true],
+    slowmo: ["Замедление", { preset: "soft", p: {}, fx: { dream: 0.6 }, speed: 0.5 }, true]
+  };
+
+  // web/js/shaders.js
+  var shaders_exports = {};
+  __export(shaders_exports, {
+    BLUR: () => BLUR,
+    COMPOSITE: () => COMPOSITE,
+    GEOMETRY: () => GEOMETRY,
+    HD: () => HD,
+    MASKMAP: () => MASKMAP,
+    SKIN: () => SKIN,
+    VERT: () => VERT
+  });
+  var VERT = `#version 300 es
+out vec2 vUv;
+void main(){ vec2 p = vec2((gl_VertexID<<1)&2, gl_VertexID&2); vUv = p; gl_Position = vec4(p*2.0-1.0,0,1); }`;
+  var HEAD = `#version 300 es
+precision highp float; precision highp sampler3D;
+in vec2 vUv; out vec4 o;`;
+  var GEOMETRY = `${HEAD}
+uniform sampler2D uSrc; uniform vec2 uScale, uCenter, uAspect;
+uniform float uAngle, uOutAspect; uniform int uFit; uniform int uCount; uniform vec4 uA[32]; uniform vec4 uB[32];
+void main(){
+  vec2 uv = uCenter + (vUv-0.5)*uScale;
+  if(uAngle!=0.0){ vec2 q=(uv-uCenter)*uAspect; float cs=cos(uAngle), sn=sin(uAngle); uv = uCenter + vec2(cs*q.x-sn*q.y, sn*q.x+cs*q.y)/uAspect; }
+  for(int i=uCount-1;i>=0;i--){
+    vec2 c = uA[i].xy; float r = uA[i].z;
+    vec2 d = (uv-c)*uAspect; float q = dot(d,d)/(r*r);
+    if(q>=1.0) continue;
+    float w = (1.0-q)*(1.0-q);
+    if(uA[i].w<0.5) uv -= uB[i].xy*w;           // сдвиг
+    else uv = c + (uv-c)*(1.0 - uB[i].z*w);     // +увеличить / -уменьшить
+  }
+  o = texture(uSrc, uv);
+  // Поля при вписывании кадра целиком.
+  if(uFit>0 && (uv.x<0.0||uv.y<0.0||uv.x>1.0||uv.y>1.0)){
+    if(uFit==2) o=vec4(1); else if(uFit==3) o=vec4(0,0,0,1);
+    else { vec2 cover = 0.5 + (vUv-0.5)/max(uScale.x,uScale.y); vec3 s=vec3(0);
+      for(int i=0;i<40;i++){ float a=float(i)*2.399963, r=sqrt((float(i)+0.5)/40.0)*0.05; s+=texture(uSrc, cover+vec2(cos(a),sin(a))*r).rgb; }
+      o = vec4(s/40.0*0.8,1); }
+  }
+}`;
+  var BLUR = `${HEAD}
+uniform sampler2D uTex; uniform vec2 uStep;
+void main(){
+  vec4 s = texture(uTex,vUv)*0.227027;
+  s += (texture(uTex,vUv+uStep*1.384615)+texture(uTex,vUv-uStep*1.384615))*0.316216;
+  s += (texture(uTex,vUv+uStep*3.230769)+texture(uTex,vUv-uStep*3.230769))*0.070270;
+  o = s;
+}`;
+  var HD = `${HEAD}
+uniform sampler2D uTex; uniform vec2 uPx; uniform float uAmount;
+void main(){
+  vec3 c = texture(uTex,vUv).rgb, sum = c, soft = c, lo = c, hi = c; float total = 1.0;
+  for(int x=-1;x<=1;x++) for(int y=-1;y<=1;y++){
+    if(x==0&&y==0) continue;
+    vec3 s = texture(uTex, vUv+vec2(x,y)*uPx).rgb, d = s-c;
+    float w = exp(-dot(d,d)/0.006); sum += s*w; total += w; soft += s; lo = min(lo,s); hi = max(hi,s);
+  }
+  vec3 clean = mix(c, sum/total, uAmount*0.8);
+  vec3 sharp = clean + (c - soft/9.0)*1.8*uAmount;
+  o = vec4(clamp(sharp, lo-0.04, hi+0.04), 1);
+}`;
+  var MASKMAP = `${HEAD}
+uniform sampler2D uTex; uniform vec2 uScale, uCenter, uAspect; uniform float uAngle;
+void main(){ vec2 uv = uCenter + (vUv-0.5)*uScale;
+  if(uAngle!=0.0){ vec2 q=(uv-uCenter)*uAspect; float cs=cos(uAngle), sn=sin(uAngle); uv = uCenter + vec2(cs*q.x-sn*q.y, sn*q.x+cs*q.y)/uAspect; }
+  o = texture(uTex, uv); }`;
+  var SKIN = `${HEAD}
+uniform sampler2D uTex; uniform vec2 uPx; uniform float uAmount;
+void main(){
+  vec3 c = texture(uTex,vUv).rgb, sum = c; float total = 1.0;
+  for(int i=1;i<=40;i++){
+    float a = float(i)*2.399963, r = sqrt(float(i)/40.0);
+    vec3 s = texture(uTex, vUv + vec2(cos(a),sin(a))*r*uPx).rgb;
+    vec3 d = s-c; float w = exp(-dot(d,d)/0.018);
+    sum += s*w; total += w;
+  }
+  float cb = 0.5 + dot(c, vec3(-0.1687,-0.3313,0.5));
+  float cr = 0.5 + dot(c, vec3(0.5,-0.4187,-0.0813));
+  float skin = smoothstep(0.27,0.32,cb)*(1.0-smoothstep(0.50,0.54,cb))
+             * smoothstep(0.50,0.54,cr)*(1.0-smoothstep(0.68,0.73,cr));
+  o = vec4(mix(c, sum/total, skin*uAmount), 1);
+}`;
+  var COMPOSITE = `${HEAD}
+uniform sampler2D uBase, uWork, uSoft, uMask, uWide;
+uniform float uVibrance,uClarity,uCurveS,uCurveM,uCurveH; uniform sampler3D uLut;
+uniform float uIntensity,uExposure,uBrightness,uContrast,uSaturation,uWarmth,uVignette,uGrain,uSharp,uBlur,uHighlights,uShadows,uFadeBlacks,uHue,uTint;
+uniform bool uLocal,uInvert,uShowMask,uCompare;
+uniform vec2 uRes;
+float hash(vec2 p){ return fract(sin(dot(p,vec2(12.9898,78.233)))*43758.5453); }
+void main(){
+  vec2 uv = vUv;
+  vec3 base = texture(uBase,uv).rgb;
+  vec3 c = base;
+  if(!uCompare){
+    c = texture(uWork,uv).rgb;
+    vec3 soft = texture(uSoft,uv).rgb;
+    c += (c-soft)*uSharp*1.5;
+    c = mix(c, soft, uBlur);
+    c += (c - texture(uWide,uv).rgb)*uClarity*0.9;
+    c *= pow(2.0, uExposure);
+    c += uBrightness*0.25;
+    c = (c-0.5)*(1.0+uContrast*0.6)+0.5;
+    c = mix(vec3(dot(c,vec3(.2126,.7152,.0722))), c, 1.0+uSaturation);
+    c *= vec3(1.0+uWarmth*0.12, 1.0+uWarmth*0.02, 1.0-uWarmth*0.12);
+    float l = clamp(dot(c,vec3(.2126,.7152,.0722)),0.0,1.0);
+    c += uHighlights*0.35*smoothstep(0.4,1.0,l) + uShadows*0.35*(1.0-smoothstep(0.0,0.6,l));
+    vec3 k = vec3(0.57735); float a = uHue*3.14159;
+    c = c*cos(a) + cross(k,c)*sin(a) + k*dot(k,c)*(1.0-cos(a));
+    c *= vec3(1.0+uTint*0.07, 1.0-uTint*0.09, 1.0+uTint*0.07);
+    c = c*(1.0-uFadeBlacks*0.22) + uFadeBlacks*0.16;
+    c = clamp(c,0.0,1.0);
+    float mx=max(c.r,max(c.g,c.b)), mn=min(c.r,min(c.g,c.b));
+    c = mix(vec3(dot(c,vec3(.2126,.7152,.0722))), c, 1.0+uVibrance*(1.0-(mx-mn)));
+    c = clamp(c,0.0,1.0);
+    // Кривая по трём точкам: тени, середина, света.
+    c += 0.18*(uCurveS*exp(-pow((c-0.22)/0.17,vec3(2.0))) + uCurveM*exp(-pow((c-0.5)/0.2,vec3(2.0))) + uCurveH*exp(-pow((c-0.78)/0.17,vec3(2.0))));
+    c = clamp(c,0.0,1.0);
+    vec3 graded = texture(uLut, c*(32.0/33.0)+0.5/33.0).rgb;
+    c = mix(c, graded, uIntensity);
+    c *= 1.0 - uVignette*smoothstep(0.25,0.75,length(uv-0.5));
+    float long_ = max(uRes.x,uRes.y);
+    c += (hash(floor(uv*uRes/long_*1080.0))-0.5)*uGrain*0.22;
+  }
+  float m = 1.0;
+  if(uLocal){ m = texture(uMask,uv).r; if(uInvert) m = 1.0-m; }
+  c = mix(base, clamp(c,0.0,1.0), uCompare ? 0.0 : m);
+  if(uShowMask && uLocal) c = mix(c, vec3(0.31,0.49,1.0), m*0.45);
+  o = vec4(c, 1);
+}`;
+
+  // web/js/renderer.js
+  var Renderer = class {
+    constructor(canvas2, onRestore) {
+      this.canvas = canvas2;
+      const gl = this.gl = canvas2.getContext("webgl2", { antialias: false, alpha: false, preserveDrawingBuffer: false });
+      if (!gl) throw new Error("WebGL2 недоступен на этом устройстве");
+      this.lost = false;
+      canvas2.addEventListener("webglcontextlost", (e) => {
+        e.preventDefault();
+        this.lost = true;
+      });
+      canvas2.addEventListener("webglcontextrestored", () => {
+        this.lost = false;
+        this.build();
+        onRestore();
+      });
+      this.build();
+    }
+    build() {
+      const gl = this.gl;
+      this.maxSize = Math.min(gl.getParameter(gl.MAX_TEXTURE_SIZE), 4096);
+      this.prog = {};
+      for (const k of ["GEOMETRY", "BLUR", "MASKMAP", "SKIN", "HD", "COMPOSITE"]) this.prog[k] = this.program(shaders_exports[k]);
+      this.prog.FX = this.program(FX_SHADER);
+      this.src = this.texture();
+      this.maskSrc = this.texture();
+      this.title = this.texture();
+      this.targets = {};
+      this.lut = null;
+      this.lutName = null;
+    }
+    program(fs) {
+      const gl = this.gl, p = gl.createProgram();
+      for (const [type, code] of [[gl.VERTEX_SHADER, VERT], [gl.FRAGMENT_SHADER, fs]]) {
+        const sh = gl.createShader(type);
+        gl.shaderSource(sh, code);
+        gl.compileShader(sh);
+        if (!gl.getShaderParameter(sh, gl.COMPILE_STATUS) && !gl.isContextLost()) throw new Error(gl.getShaderInfoLog(sh));
+        gl.attachShader(p, sh);
+        gl.deleteShader(sh);
+      }
+      gl.linkProgram(p);
+      if (!gl.getProgramParameter(p, gl.LINK_STATUS) && !gl.isContextLost()) throw new Error(gl.getProgramInfoLog(p));
+      const loc = {};
+      return { p, u: (n) => loc[n] ??= gl.getUniformLocation(p, n) };
+    }
+    texture() {
+      const gl = this.gl, t = gl.createTexture();
+      gl.bindTexture(gl.TEXTURE_2D, t);
+      for (const [k, v] of [
+        [gl.TEXTURE_MIN_FILTER, gl.LINEAR],
+        [gl.TEXTURE_MAG_FILTER, gl.LINEAR],
+        [gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE],
+        [gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE]
+      ]) gl.texParameteri(gl.TEXTURE_2D, k, v);
+      return t;
+    }
+    upload(tex, source, premultiply = false) {
+      const gl = this.gl;
+      gl.bindTexture(gl.TEXTURE_2D, tex);
+      gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL, premultiply);
+      gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, source);
+    }
+    target(name, w, h) {
+      const gl = this.gl;
+      let t = this.targets[name];
+      if (t && t.w === w && t.h === h) return t;
+      if (t) {
+        gl.deleteTexture(t.tex);
+        gl.deleteFramebuffer(t.fb);
+      }
+      const tex = this.texture(), fb = gl.createFramebuffer();
+      gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA8, w, h, 0, gl.RGBA, gl.UNSIGNED_BYTE, null);
+      gl.bindFramebuffer(gl.FRAMEBUFFER, fb);
+      gl.framebufferTexture2D(gl.FRAMEBUFFER, gl.COLOR_ATTACHMENT0, gl.TEXTURE_2D, tex, 0);
+      return this.targets[name] = { tex, fb, w, h };
+    }
+    pass(prog, target, textures, set) {
+      const gl = this.gl;
+      gl.useProgram(prog.p);
+      gl.bindFramebuffer(gl.FRAMEBUFFER, target?.fb ?? null);
+      gl.viewport(0, 0, target?.w ?? this.canvas.width, target?.h ?? this.canvas.height);
+      Object.entries(textures).forEach(([name, tex], i) => {
+        gl.activeTexture(gl.TEXTURE0 + i);
+        gl.bindTexture(name === "uLut" ? gl.TEXTURE_3D : gl.TEXTURE_2D, tex);
+        gl.uniform1i(prog.u(name), i);
+      });
+      set?.(gl, prog.u);
+      gl.drawArrays(gl.TRIANGLES, 0, 3);
+      gl.activeTexture(gl.TEXTURE0);
+    }
+    blur(name, input, w, h, radiusPx) {
+      let tex = input, out;
+      const ds = Math.max(1, radiusPx / 8);
+      w = Math.max(2, Math.round(w / ds));
+      h = Math.max(2, Math.round(h / ds));
+      const k = Math.max(radiusPx / ds / 4, 0.01);
+      for (let i = 0; i < 2; i++) {
+        for (const [axis, sx, sy] of [["h", k / w, 0], ["v", 0, k / h]]) {
+          out = this.target(`${name}_${axis}${i}`, w, h);
+          this.pass(this.prog.BLUR, out, { uTex: tex }, (gl, u) => gl.uniform2f(u("uStep"), sx, sy));
+          tex = out.tex;
+        }
+      }
+      return out;
+    }
+    setLut(name) {
+      if (this.lutName === name) return;
+      const gl = this.gl;
+      if (this.lut) gl.deleteTexture(this.lut);
+      this.lut = gl.createTexture();
+      this.lutName = name;
+      gl.bindTexture(gl.TEXTURE_3D, this.lut);
+      gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL, false);
+      gl.texImage3D(gl.TEXTURE_3D, 0, gl.RGBA8, LUT_SIZE, LUT_SIZE, LUT_SIZE, 0, gl.RGBA, gl.UNSIGNED_BYTE, buildLut(name));
+      for (const k of [gl.TEXTURE_MIN_FILTER, gl.TEXTURE_MAG_FILTER]) gl.texParameteri(gl.TEXTURE_3D, k, gl.LINEAR);
+      for (const k of [gl.TEXTURE_WRAP_S, gl.TEXTURE_WRAP_T, gl.TEXTURE_WRAP_R]) gl.texParameteri(gl.TEXTURE_3D, k, gl.CLAMP_TO_EDGE);
+    }
+    /** view: {scale:[x,y], center:[x,y], srcW, srcH} */
+    render(doc2, view2, { compare: compare2 = false, showMask = false, fade = 1, hasTitle = false, time = 0, flash = 0, punch = 0 } = {}) {
+      if (this.lost) return;
+      const w = this.canvas.width, h = this.canvas.height, long = Math.max(w, h), p = doc2.p;
+      const warps = compare2 ? [] : doc2.warps.slice(-32);
+      const srcLong = Math.max(view2.srcW, view2.srcH);
+      const base = this.target("base", w, h);
+      this.pass(this.prog.GEOMETRY, base, { uSrc: this.src }, (gl, u) => {
+        gl.uniform2fv(u("uScale"), view2.scale);
+        gl.uniform2fv(u("uCenter"), view2.center);
+        gl.uniform2f(u("uAspect"), view2.srcW / srcLong, view2.srcH / srcLong);
+        gl.uniform1f(u("uAngle"), view2.angle);
+        gl.uniform1i(u("uFit"), view2.fit);
+        gl.uniform1i(u("uCount"), warps.length);
+        if (warps.length) {
+          gl.uniform4fv(u("uA[0]"), warps.flatMap((q) => [q.x, q.y, q.r, q.type === "push" ? 0 : 1]));
+          gl.uniform4fv(u("uB[0]"), warps.flatMap((q) => [q.dx ?? 0, q.dy ?? 0, q.s ?? 0, 0]));
+        }
+      });
+      let work = base;
+      if (p.skin > 0 && !compare2) {
+        work = this.target("skin", w, h);
+        this.pass(this.prog.SKIN, work, { uTex: base.tex }, (gl, u) => {
+          gl.uniform2f(u("uPx"), long * 0.012 / w, long * 0.012 / h);
+          gl.uniform1f(u("uAmount"), p.skin);
+        });
+      }
+      if (doc2.hd > 0 && !compare2) {
+        const input = work.tex, up = Math.max(1, long / (srcLong * Math.max(Math.min(1, view2.scale[0]), Math.min(1, view2.scale[1]))));
+        work = this.target("hd", w, h);
+        this.pass(this.prog.HD, work, { uTex: input }, (gl, u) => {
+          gl.uniform2f(u("uPx"), up / w, up / h);
+          gl.uniform1f(u("uAmount"), doc2.hd);
+        });
+      }
+      const soft = p.blur > 0 || p.sharp > 0 ? this.blur("soft", work.tex, w, h, long * (p.blur > 0 ? 2e-3 + p.blur * 0.012 : 2e-3)) : work;
+      const local = doc2.scope === "mask";
+      let mask = base;
+      if (local) {
+        const mapped = this.target("mask", w, h);
+        this.pass(this.prog.MASKMAP, mapped, { uTex: this.maskSrc }, (gl, u) => {
+          gl.uniform2fv(u("uScale"), view2.scale);
+          gl.uniform2fv(u("uCenter"), view2.center);
+          gl.uniform2f(u("uAspect"), view2.srcW / srcLong, view2.srcH / srcLong);
+          gl.uniform1f(u("uAngle"), view2.angle);
+        });
+        mask = doc2.mask.feather > 0 ? this.blur("feather", mapped.tex, w, h, doc2.mask.feather * 0.03 * w / view2.scale[0] * srcLong / view2.srcW) : mapped;
+      }
+      const wide = p.clarity ? this.blur("wide", work.tex, w, h, long * 0.025) : work;
+      this.setLut(doc2.preset);
+      const textures = { uBase: base.tex, uWork: work.tex, uSoft: soft.tex, uMask: mask.tex, uWide: wide.tex, uLut: this.lut };
+      const comp = this.target("comp", w, h);
+      this.pass(this.prog.COMPOSITE, comp, textures, (gl, u) => {
+        for (const k of ["intensity", "exposure", "brightness", "contrast", "saturation", "warmth", "vignette", "grain", "sharp", "blur", "highlights", "shadows", "hue", "tint", "vibrance", "clarity", "curveS", "curveM", "curveH"])
+          gl.uniform1f(u("u" + k[0].toUpperCase() + k.slice(1)), p[k]);
+        gl.uniform1f(u("uFadeBlacks"), p.fade);
+        gl.uniform1i(u("uLocal"), local);
+        gl.uniform1i(u("uInvert"), doc2.mask.invert);
+        gl.uniform1i(u("uShowMask"), showMask);
+        gl.uniform1i(u("uCompare"), compare2);
+        gl.uniform2f(u("uRes"), w, h);
+      });
+      this.pass(this.prog.FX, null, { uTex: comp.tex, uMask: mask.tex, uTitle: this.title }, (gl, u) => {
+        for (const [id] of FX) gl.uniform1f(u(`fx_${id}`), doc2.fx[id] ?? 0);
+        gl.uniform2f(u("uRes"), w, h);
+        gl.uniform1f(u("uTime"), time);
+        gl.uniform1f(u("uBpm"), doc2.bpm);
+        gl.uniform1f(u("uFade"), fade);
+        gl.uniform1i(u("uOn"), !compare2);
+        gl.uniform1i(u("uLocal"), local);
+        gl.uniform1i(u("uInvert"), doc2.mask.invert);
+        gl.uniform1i(u("uHasTitle"), hasTitle);
+        gl.uniform1f(u("uFlash"), flash);
+        gl.uniform1f(u("uPunch"), punch);
+      });
+    }
+    // Освобождаем крупные буферы (после экспорта и при сбросе).
+    freeTargets() {
+      for (const t of Object.values(this.targets)) {
+        this.gl.deleteTexture(t.tex);
+        this.gl.deleteFramebuffer(t.fb);
+      }
+      this.targets = {};
+    }
+  };
+
+  // web/js/mask.js
+  function drawMask(canvas2, ops) {
+    const g = canvas2.getContext("2d"), W = canvas2.width, H = canvas2.height, L = Math.max(W, H);
+    g.globalCompositeOperation = "source-over";
+    g.fillStyle = "#000";
+    g.fillRect(0, 0, W, H);
+    for (const op of ops) {
+      g.fillStyle = g.strokeStyle = op.erase ? "#000" : "#fff";
+      if (op.type === "brush") {
+        const pts = op.pts;
+        g.lineWidth = op.r * L * 2;
+        g.lineCap = g.lineJoin = "round";
+        g.beginPath();
+        g.moveTo(pts[0][0] * W, pts[0][1] * H);
+        for (const [x, y] of pts) g.lineTo(x * W + 0.01, y * H);
+        g.stroke();
+      } else {
+        const [x0, y0] = op.a, [x1, y1] = op.b;
+        g.beginPath();
+        if (op.type === "rect") g.rect(Math.min(x0, x1) * W, Math.min(y0, y1) * H, Math.abs(x1 - x0) * W, Math.abs(y1 - y0) * H);
+        else g.ellipse((x0 + x1) / 2 * W, (y0 + y1) / 2 * H, Math.abs(x1 - x0) / 2 * W, Math.abs(y1 - y0) / 2 * H, 0, 0, Math.PI * 2);
+        g.fill();
+      }
+    }
+  }
+
+  // web/js/media.js
+  var MAX_VIDEO_SECONDS = 60;
+  var MAX_VIDEO_BYTES = 200 * 1024 * 1024;
+  var mobile = matchMedia("(pointer: coarse)").matches;
+  var PREVIEW_SIDE = mobile ? 1440 : 2048;
+  async function decodePhoto(file, maxSide) {
+    let bmp = await createImageBitmap(file, { imageOrientation: "from-image" });
+    const k = Math.min(1, maxSide / Math.max(bmp.width, bmp.height));
+    if (k < 1) {
+      const small = await createImageBitmap(bmp, {
+        resizeWidth: Math.round(bmp.width * k),
+        resizeHeight: Math.round(bmp.height * k),
+        resizeQuality: "high"
+      });
+      bmp.close();
+      bmp = small;
+    }
+    return bmp;
+  }
+  async function openMedia(file) {
+    if (file.type.startsWith("video/")) {
+      if (file.size > MAX_VIDEO_BYTES) throw new Error("Видео больше 200 МБ");
+      const url = URL.createObjectURL(file), video = document.createElement("video");
+      Object.assign(video, { src: url, playsInline: true, preload: "auto" });
+      const close = () => {
+        video.pause();
+        video.removeAttribute("src");
+        video.load();
+        URL.revokeObjectURL(url);
+      };
+      try {
+        const wait = (event, ms) => new Promise((res, rej) => {
+          const timer = setTimeout(() => rej(new Error("Видео не загрузилось, попробуйте другой файл")), ms);
+          video.addEventListener(event, () => {
+            clearTimeout(timer);
+            res();
+          }, { once: true });
+          video.addEventListener("error", () => {
+            clearTimeout(timer);
+            rej(new Error("Кодек видео не поддерживается"));
+          }, { once: true });
+        });
+        const meta = wait("loadedmetadata", 15e3);
+        video.load();
+        await meta;
+        if (video.readyState < 2) {
+          const data = wait("loadeddata", 15e3);
+          video.muted = true;
+          video.play().then(() => video.pause()).catch(() => {
+          });
+          await data;
+          video.muted = false;
+        }
+        if (!Number.isFinite(video.duration)) throw new Error("Не удалось определить длительность видео");
+      } catch (e) {
+        close();
+        throw e;
+      }
+      return { kind: "video", file, el: video, w: video.videoWidth, h: video.videoHeight, close };
+    }
+    let bmp;
+    try {
+      bmp = await decodePhoto(file, PREVIEW_SIDE);
+    } catch {
+      throw new Error("Формат не читается (часто это HEIC вне iOS). Выберите JPEG или PNG");
+    }
+    return { kind: "photo", file, el: bmp, w: bmp.width, h: bmp.height, close: () => bmp.close() };
+  }
+
+  // web/js/export.js
+  var toBlob = (canvas2, type, q) => new Promise((res, rej) => canvas2.toBlob((b) => b ? res(b) : rej(new Error("Не хватило памяти для экспорта")), type, q));
+  function recordVideo({ canvas: canvas2, video, audio, start, end, speed = 1, skip = () => null, onStart = () => {
+  }, onFrame, onProgress, signal }) {
+    const type = ["video/mp4;codecs=avc1.640028,mp4a.40.2", "video/mp4", "video/webm;codecs=vp9,opus", "video/webm"].find((t) => window.MediaRecorder?.isTypeSupported(t));
+    if (!type || !canvas2.captureStream) return Promise.reject(new Error("Запись видео не поддерживается этим WebView"));
+    return new Promise(async (resolve, reject) => {
+      const stream = canvas2.captureStream(30);
+      audio?.getAudioTracks().forEach((t) => stream.addTrack(t.clone()));
+      const duration = (end - start) / speed;
+      const rec = new MediaRecorder(stream, {
+        mimeType: type,
+        audioBitsPerSecond: 128e3,
+        videoBitsPerSecond: Math.min(8e6, Math.floor(40 * 8e6 / duration))
+      });
+      const chunks = [];
+      let raf = 0, failed = null;
+      const stop = (err) => {
+        failed = err || failed;
+        cancelAnimationFrame(raf);
+        video.pause();
+        if (rec.state !== "inactive") rec.stop();
+      };
+      const abort2 = () => stop(new Error("Экспорт прерван: приложение свернули"));
+      signal.addEventListener("abort", abort2, { once: true });
+      rec.ondataavailable = (e) => e.data.size && chunks.push(e.data);
+      rec.onerror = () => stop(new Error("Ошибка кодировщика"));
+      rec.onstop = () => {
+        stream.getTracks().forEach((t) => t.stop());
+        signal.removeEventListener("abort", abort2);
+        failed ? reject(failed) : resolve(new Blob(chunks, { type: type.split(";")[0] }));
+      };
+      try {
+        video.pause();
+        if (Math.abs(video.currentTime - start) > 0.01)
+          await new Promise((r) => {
+            video.addEventListener("seeked", r, { once: true });
+            video.currentTime = start;
+          });
+        onFrame();
+        rec.start(1e3);
+        video.playbackRate = speed;
+        await video.play();
+        onStart();
+        let jumping = false;
+        const tick = () => {
+          const to = !jumping && skip(video.currentTime);
+          if (to != null && to !== false) {
+            if (to >= end) return stop();
+            jumping = true;
+            if (rec.state === "recording") rec.pause();
+            video.addEventListener("seeked", () => {
+              jumping = false;
+              if (rec.state === "paused") rec.resume();
+            }, { once: true });
+            video.currentTime = to;
+          }
+          if (jumping) {
+            raf = requestAnimationFrame(tick);
+            return;
+          }
+          onFrame();
+          onProgress(Math.min(1, (video.currentTime - start) / (end - start)));
+          if (video.currentTime >= end || video.ended) return stop();
+          raf = requestAnimationFrame(tick);
+        };
+        tick();
+      } catch (e) {
+        stop(e);
+        if (rec.state === "inactive") reject(e);
+      }
+    });
+  }
+  function upload(blob, name, onProgress) {
+    return new Promise((resolve, reject) => {
+      const form = new FormData();
+      form.append("file", blob, name);
+      const x = new XMLHttpRequest();
+      x.open("POST", "api/export");
+      x.setRequestHeader("Authorization", `tma ${tg.initData}`);
+      x.upload.onprogress = (e) => e.lengthComputable && onProgress(e.loaded / e.total);
+      x.onload = () => {
+        let body = {};
+        try {
+          body = JSON.parse(x.responseText);
+        } catch {
+        }
+        x.status === 200 ? resolve(body) : reject(new Error(body.error || `Сервер ответил ${x.status}`));
+      };
+      x.onerror = () => reject(new Error("Нет связи с сервером"));
+      x.send(form);
+    });
+  }
+  function download(blob, name) {
+    const url = URL.createObjectURL(blob), a = document.createElement("a");
+    a.href = url;
+    a.download = name;
+    a.click();
+    setTimeout(() => URL.revokeObjectURL(url), 3e4);
+  }
+
+  // web/js/retouch.js
+  var RETOUCH = {
+    auto_heal: null,
+    smooth: ["Сгладить", 0.8],
+    wrinkles: ["Морщины", 0.8],
+    bags: ["Мешки", 0.7],
+    heal: ["Корректор", 1],
+    remove: ["Удалить", 1],
+    clone: ["Клон", 1],
+    teeth: ["Отбелить", 0.7],
+    redeye: ["Кр. глаз", 1],
+    eyes: ["Цвет глаз", 0.7, "#3f8fd6"],
+    hair: ["Волосы", 0.6, "#8a3b1e"],
+    lips: ["Помада", 0.55, "#c02b4a"],
+    blush: ["Румяна", 0.35, "#e8667a"],
+    tone: ["Тон кожи", 0.35, "#c98a63"],
+    detail: ["Детали", 0.7],
+    soften: ["Размыть", 1],
+    dodge: ["Осветлить", 0.4],
+    burn: ["Затемнить", 0.4],
+    bg: ["Фон", 1]
+  };
+  delete RETOUCH.auto_heal;
+  var BG_MODES = { blur: "Размыть", white: "Белый", black: "Чёрный", green: "Зелёный" };
+  var make = (w, h) => Object.assign(document.createElement("canvas"), { width: w, height: h });
+  var lum = (r, g, b) => 0.2126 * r + 0.7152 * g + 0.0722 * b;
+  function boxBlur(src, w, h, radius) {
+    let a = new Float32Array(src), b = new Float32Array(src.length);
+    const r = Math.max(1, Math.round(radius));
+    const pass = (from, to, len, lines, step2, lineStep) => {
+      for (let l = 0; l < lines; l++) for (let c = 0; c < 3; c++) {
+        const base = l * lineStep + c;
+        let sum = 0;
+        for (let i = -r; i <= r; i++) sum += from[base + Math.min(len - 1, Math.max(0, i)) * step2];
+        for (let i = 0; i < len; i++) {
+          to[base + i * step2] = sum / (2 * r + 1);
+          sum += from[base + Math.min(len - 1, i + r + 1) * step2] - from[base + Math.max(0, i - r) * step2];
+        }
+      }
+    };
+    for (let n = 0; n < 2; n++) {
+      pass(a, b, w, h, 4, w * 4);
+      pass(b, a, h, w, w * 4, 4);
+    }
+    return a;
+  }
+  function strokeMask(pts, radius, box, W, H) {
+    const c = make(box.w, box.h), g = c.getContext("2d", { willReadFrequently: true });
+    g.fillStyle = "#000";
+    g.fillRect(0, 0, box.w, box.h);
+    g.filter = "none";
+    g.lineCap = g.lineJoin = "round";
+    g.globalCompositeOperation = "lighter";
+    for (let i = 0; i < 5; i++) {
+      g.strokeStyle = "rgb(51,51,51)";
+      g.lineWidth = radius * 2 * (1 - i * 0.14);
+      g.beginPath();
+      g.moveTo(pts[0][0] * W - box.x, pts[0][1] * H - box.y);
+      for (const [x, y] of pts) g.lineTo(x * W - box.x + 0.01, y * H - box.y);
+      g.stroke();
+    }
+    const d = g.getImageData(0, 0, box.w, box.h).data, m = new Float32Array(box.w * box.h);
+    for (let i = 0; i < m.length; i++) m[i] = d[i * 4] / 255;
+    return m;
+  }
+  function boundsOf(pts, radius, W, H, pad) {
+    const xs = pts.map((p) => p[0] * W), ys = pts.map((p) => p[1] * H);
+    const x = Math.max(0, Math.floor(Math.min(...xs) - radius - pad)), y = Math.max(0, Math.floor(Math.min(...ys) - radius - pad));
+    const w = Math.min(W, Math.ceil(Math.max(...xs) + radius + pad)) - x, h = Math.min(H, Math.ceil(Math.max(...ys) + radius + pad)) - y;
+    return w > 0 && h > 0 ? { x, y, w, h } : null;
+  }
+  function findPatch(ctx, box, mask, W, H) {
+    const here = ctx.getImageData(box.x, box.y, box.w, box.h).data;
+    const ring = [];
+    for (let y = 0; y < box.h; y += 2) for (let x = 0; x < box.w; x += 2) if (mask[y * box.w + x] < 0.05) ring.push((y * box.w + x) * 4);
+    let best = null;
+    for (const k of [1, 1.4, 2]) for (let a = 0; a < 16; a++) {
+      const dx = Math.round(Math.cos(a * Math.PI / 8) * box.w * 0.75 * k), dy = Math.round(Math.sin(a * Math.PI / 8) * box.h * 0.75 * k);
+      const sx = box.x + dx, sy = box.y + dy;
+      if (sx < 0 || sy < 0 || sx + box.w > W || sy + box.h > H) continue;
+      const there = ctx.getImageData(sx, sy, box.w, box.h).data;
+      let err = 0;
+      for (const i of ring) err += Math.abs(here[i] - there[i]) + Math.abs(here[i + 1] - there[i + 1]) + Math.abs(here[i + 2] - there[i + 2]);
+      for (let y = 0; y < box.h; y += 3) for (let x = 0; x < box.w; x += 3) {
+        const ox = x + dx, oy = y + dy;
+        if (ox >= 0 && oy >= 0 && ox < box.w && oy < box.h && mask[oy * box.w + ox] > 0.2 && mask[y * box.w + x] > 0.2) err += 400;
+      }
+      if (!best || err < best.err) best = { err, data: there, ring };
+    }
+    if (!best) return null;
+    const shift = [0, 0, 0];
+    for (const i of ring) for (let c = 0; c < 3; c++) shift[c] += here[i + c] - best.data[i + c];
+    return { data: best.data, shift: shift.map((v) => v / Math.max(1, ring.length)) };
+  }
+  var hex = (s) => [1, 3, 5].map((i) => parseInt(s.slice(i, i + 2), 16));
+  function applyStroke(canvas2, op) {
+    const ctx = canvas2.getContext("2d", { willReadFrequently: true }), W = canvas2.width, H = canvas2.height;
+    const radius = Math.max(2, op.r * Math.max(W, H));
+    const healing = op.tool === "heal" || op.tool === "remove";
+    const box = boundsOf(op.pts, radius, W, H, healing ? radius * 0.6 : radius * 0.5);
+    if (!box) return;
+    const img = ctx.getImageData(box.x, box.y, box.w, box.h), d = img.data;
+    const mask = strokeMask(op.pts, radius, box, W, H), s = op.s;
+    let blur = null, patch = null, clone = null;
+    if (["smooth", "wrinkles", "bags", "detail", "soften"].includes(op.tool))
+      blur = boxBlur(d, box.w, box.h, radius * { detail: 0.08, soften: 0.3, smooth: 0.16, wrinkles: 0.3, bags: 0.45 }[op.tool]);
+    if (healing) {
+      patch = findPatch(ctx, box, mask, W, H);
+      if (!patch) blur = boxBlur(d, box.w, box.h, radius);
+    }
+    if (op.tool === "clone") {
+      const tmp = make(box.w, box.h), g = tmp.getContext("2d", { willReadFrequently: true });
+      g.drawImage(canvas2, -(box.x + op.off[0] * W), -(box.y + op.off[1] * H));
+      clone = g.getImageData(0, 0, box.w, box.h).data;
+    }
+    const col = op.color ? hex(op.color) : null, colL = col && lum(...col);
+    for (let p = 0, i = 0; p < mask.length; p++, i += 4) {
+      let m = mask[p];
+      if (m <= 4e-3) continue;
+      const r = d[i], g = d[i + 1], b = d[i + 2], l = lum(r, g, b);
+      let R = r, G = g, B = b;
+      switch (op.tool) {
+        case "smooth": {
+          const diff = Math.abs(l - lum(blur[i], blur[i + 1], blur[i + 2])), k2 = Math.max(0, 1 - diff / 45);
+          R = r + (blur[i] - r) * k2;
+          G = g + (blur[i + 1] - g) * k2;
+          B = b + (blur[i + 2] - b) * k2;
+          break;
+        }
+        case "wrinkles":
+        case "bags": {
+          const dark = lum(blur[i], blur[i + 1], blur[i + 2]) - l;
+          if (dark > 0) {
+            const k2 = Math.min(1, dark / 14);
+            R += (blur[i] - r) * k2;
+            G += (blur[i + 1] - g) * k2;
+            B += (blur[i + 2] - b) * k2;
+          }
+          if (op.tool === "bags") {
+            R += 7;
+            G += 6;
+            B += 6;
+          }
+          break;
+        }
+        case "heal":
+        case "remove":
+          m = Math.min(1, m * 2.5);
+          if (patch) {
+            R = patch.data[i] + patch.shift[0];
+            G = patch.data[i + 1] + patch.shift[1];
+            B = patch.data[i + 2] + patch.shift[2];
+          } else {
+            R = blur[i];
+            G = blur[i + 1];
+            B = blur[i + 2];
+          }
+          break;
+        case "clone":
+          R = clone[i];
+          G = clone[i + 1];
+          B = clone[i + 2];
+          if (!clone[i + 3]) m = 0;
+          break;
+        case "detail":
+          R = r + (r - blur[i]) * 1.6;
+          G = g + (g - blur[i + 1]) * 1.6;
+          B = b + (b - blur[i + 2]) * 1.6;
+          break;
+        case "soften":
+          R = blur[i];
+          G = blur[i + 1];
+          B = blur[i + 2];
+          break;
+        case "teeth": {
+          const light = Math.min(1, Math.max(0, (l - 70) / 70));
+          R = r + (l * 1.14 + 8 - r) * light;
+          G = g + (l * 1.14 + 8 - g) * light;
+          B = b + (l * 1.14 + 14 - b) * light;
+          break;
+        }
+        case "redeye":
+          if (r > 60 && r > g * 1.6 && r > b * 1.4) {
+            R = (g + b) / 2;
+            G = g * 0.95;
+            B = b * 0.95;
+          }
+          break;
+        case "eyes":
+        case "hair":
+        case "lips":
+        case "blush":
+        case "tone": {
+          R = l + (col[0] - colL);
+          G = l + (col[1] - colL);
+          B = l + (col[2] - colL);
+          if (op.tool === "eyes" && (l > 190 || l < 18)) m = 0;
+          if (op.tool === "blush") {
+            R = (R + r) / 2 + 6;
+            G = (G + g) / 2;
+            B = (B + b) / 2;
+          }
+          break;
+        }
+        case "dodge":
+          R = r + (255 - r) * 0.45;
+          G = g + (255 - g) * 0.45;
+          B = b + (255 - b) * 0.45;
+          break;
+        case "burn":
+          R = r * 0.55;
+          G = g * 0.55;
+          B = b * 0.55;
+          break;
+      }
+      const k = Math.min(1, m) * s;
+      d[i] = r + (R - r) * k;
+      d[i + 1] = g + (G - g) * k;
+      d[i + 2] = b + (B - b) * k;
+    }
+    ctx.putImageData(img, box.x, box.y);
+  }
+  function applyBackground(canvas2, ops, mode) {
+    const W = canvas2.width, H = canvas2.height, long = Math.max(W, H);
+    const keep = make(W, H), k = keep.getContext("2d");
+    k.lineCap = k.lineJoin = "round";
+    k.strokeStyle = "#000";
+    for (const op of ops) {
+      for (let i = 0; i < 4; i++) {
+        k.globalAlpha = [0.25, 0.4, 0.6, 1][i];
+        k.lineWidth = op.r * long * 2 * (1.15 - i * 0.1);
+        k.beginPath();
+        k.moveTo(op.pts[0][0] * W, op.pts[0][1] * H);
+        for (const [x, y] of op.pts) k.lineTo(x * W + 0.01, y * H);
+        k.stroke();
+      }
+    }
+    k.globalAlpha = 1;
+    k.globalCompositeOperation = "source-in";
+    k.drawImage(canvas2, 0, 0);
+    const g = canvas2.getContext("2d");
+    if (mode === "blur") {
+      let small = canvas2;
+      for (let i = 0; i < 4; i++) {
+        const next = make(Math.max(2, small.width >> 1), Math.max(2, small.height >> 1));
+        next.getContext("2d").drawImage(small, 0, 0, next.width, next.height);
+        small = next;
+      }
+      g.imageSmoothingQuality = "high";
+      g.drawImage(small, 0, 0, W, H);
+    } else {
+      g.fillStyle = { white: "#fff", black: "#000", green: "#00b140" }[mode];
+      g.fillRect(0, 0, W, H);
+    }
+    g.drawImage(keep, 0, 0);
+  }
+  function createRetoucher() {
+    const canvas2 = make(1, 1);
+    let done = [], source = null;
+    return {
+      canvas: canvas2,
+      render(src, ops, bgMode) {
+        const keys = ops.filter((o) => o.tool !== "bg").map((o) => JSON.stringify(o));
+        const bg = ops.filter((o) => o.tool === "bg");
+        const all = [...keys, bg.length ? bgMode + JSON.stringify(bg) : ""];
+        const reuse = source === src && !done.at(-1) && done.length - 1 <= keys.length && done.slice(0, -1).every((k, i) => k === keys[i]);
+        let start = done.length - 1;
+        if (!reuse) {
+          canvas2.width = src.width;
+          canvas2.height = src.height;
+          canvas2.getContext("2d", { willReadFrequently: true }).drawImage(src, 0, 0);
+          start = 0;
+          source = src;
+        }
+        for (const key of keys.slice(start)) applyStroke(canvas2, JSON.parse(key));
+        if (bg.length) applyBackground(canvas2, bg, bgMode);
+        done = all;
+        return canvas2;
+      },
+      free() {
+        canvas2.width = canvas2.height = 1;
+        done = [];
+        source = null;
+      }
+    };
+  }
+  function orientSource(bmp, { rot, flip }) {
+    if (!rot && !flip) return bmp;
+    const c = make(rot % 2 ? bmp.height : bmp.width, rot % 2 ? bmp.width : bmp.height), g = c.getContext("2d");
+    g.translate(c.width / 2, c.height / 2);
+    g.rotate(rot * Math.PI / 2);
+    if (flip) g.scale(-1, 1);
+    g.drawImage(bmp, -bmp.width / 2, -bmp.height / 2);
+    return c;
+  }
+  function transformDoc(doc2, kind) {
+    const pt = kind === "rotate" ? ([x, y]) => [1 - y, x] : ([x, y]) => [1 - x, y];
+    const vec = kind === "rotate" ? ([x, y]) => [-y, x] : ([x, y]) => [-x, y];
+    for (const op of doc2.retouch) {
+      op.pts = op.pts.map(pt);
+      if (op.off) op.off = vec(op.off);
+    }
+    for (const op of doc2.mask.ops) {
+      if (op.pts) op.pts = op.pts.map(pt);
+      else {
+        op.a = pt(op.a);
+        op.b = pt(op.b);
+      }
+    }
+    for (const w of doc2.warps) {
+      [w.x, w.y] = pt([w.x, w.y]);
+      [w.dx, w.dy] = vec([w.dx, w.dy]);
+    }
+    const o = doc2.orient;
+    if (kind === "rotate") o.rot = (o.rot + 1) % 4;
+    else {
+      o.flip = !o.flip;
+      o.rot = (4 - o.rot) % 4;
+    }
+    doc2.frame.x = doc2.frame.y = 0;
+  }
+
+  // web/js/overlay.js
+  var STICKERS = ["✨", "❤️", "🔥", "😂", "😎", "🥹", "💀", "🎀", "⭐", "🌸", "🦋", "👑", "💬", "📍", "🎄", "❄️", "☀️", "🌙", "🍒", "💿", "📸", "🎧", "⚡", "💯"];
+  var SHAPES = { heart: "♥ Сердце", circle: "○ Круг", square: "□ Квадрат", star: "☆ Звезда", arrow: "→ Стрелка" };
+  var BORDERS = { none: "Без рамки", white: "Белая", black: "Чёрная", double: "Двойная", film: "Киноплёнка", round: "Скруглённая" };
+  var COLORS = ["#ffffff", "#111111", "#ff3b5c", "#ffb020", "#38d66b", "#4f7cff", "#c46bff", "#ff8ad1"];
+  function shape(g, kind, r) {
+    g.beginPath();
+    if (kind === "circle") g.arc(0, 0, r, 0, Math.PI * 2);
+    else if (kind === "square") g.rect(-r, -r, r * 2, r * 2);
+    else if (kind === "heart") {
+      g.moveTo(0, r * 0.9);
+      g.bezierCurveTo(-r * 1.6, -r * 0.1, -r * 0.8, -r * 1.3, 0, -r * 0.45);
+      g.bezierCurveTo(r * 0.8, -r * 1.3, r * 1.6, -r * 0.1, 0, r * 0.9);
+    } else if (kind === "star") {
+      for (let i = 0; i < 10; i++) {
+        const a = i * Math.PI / 5 - Math.PI / 2, k = i % 2 ? r * 0.45 : r;
+        g.lineTo(Math.cos(a) * k, Math.sin(a) * k);
+      }
+      g.closePath();
+    } else {
+      g.moveTo(-r, 0);
+      g.lineTo(r, 0);
+      g.moveTo(r * 0.45, -r * 0.5);
+      g.lineTo(r, 0);
+      g.lineTo(r * 0.45, r * 0.5);
+    }
+  }
+  function drawObjects(g, W, H, objects, images2) {
+    const base = Math.min(W, H);
+    for (const o of objects) {
+      g.save();
+      if (o.type === "draw") {
+        g.strokeStyle = o.color;
+        g.lineWidth = o.size * base;
+        g.lineCap = g.lineJoin = "round";
+        if (o.neon) {
+          g.shadowColor = o.color;
+          g.shadowBlur = o.size * base * 1.5;
+        }
+        g.beginPath();
+        g.moveTo(o.pts[0][0] * W, o.pts[0][1] * H);
+        for (const [x, y] of o.pts) g.lineTo(x * W + 0.01, y * H);
+        g.stroke();
+        g.restore();
+        continue;
+      }
+      g.globalAlpha = o.alpha ?? 1;
+      g.translate(o.x * W, o.y * H);
+      g.rotate(o.rot * Math.PI / 180);
+      const size = o.size * base;
+      if (o.type === "sticker") {
+        g.font = `${size}px system-ui, sans-serif`;
+        g.textAlign = "center";
+        g.textBaseline = "middle";
+        g.fillText(o.text, 0, 0);
+      } else if (o.type === "text") {
+        g.font = `800 ${size * 0.5}px system-ui, sans-serif`;
+        g.textAlign = "center";
+        g.textBaseline = "middle";
+        g.lineJoin = "round";
+        g.lineWidth = size * 0.08;
+        g.strokeStyle = o.color === "#111111" ? "#fff" : "#000";
+        g.strokeText(o.text, 0, 0);
+        g.fillStyle = o.color;
+        g.fillText(o.text, 0, 0);
+      } else if (o.type === "shape") {
+        shape(g, o.shape, size / 2);
+        g.strokeStyle = o.color;
+        g.lineWidth = Math.max(2, size * 0.07);
+        g.lineJoin = g.lineCap = "round";
+        g.stroke();
+      } else if (o.type === "photo") {
+        const img = images2.get(o.id);
+        if (img) {
+          const w = size * 2, h = w * img.height / img.width;
+          g.drawImage(img, -w / 2, -h / 2, w, h);
+        }
+      }
+      g.restore();
+    }
+  }
+  function drawBorder(g, W, H, kind) {
+    const b = Math.min(W, H) * 0.04;
+    g.save();
+    if (kind === "white" || kind === "black") {
+      g.strokeStyle = kind === "white" ? "#fff" : "#000";
+      g.lineWidth = b * 2;
+      g.strokeRect(0, 0, W, H);
+    } else if (kind === "double") {
+      g.strokeStyle = "#fff";
+      g.lineWidth = b * 0.35;
+      g.strokeRect(b, b, W - 2 * b, H - 2 * b);
+      g.strokeRect(b * 1.8, b * 1.8, W - 3.6 * b, H - 3.6 * b);
+    } else if (kind === "film") {
+      g.fillStyle = "#0b0b0b";
+      g.fillRect(0, 0, b * 2.4, H);
+      g.fillRect(W - b * 2.4, 0, b * 2.4, H);
+      g.fillStyle = "#f3efe4";
+      for (let y = b * 0.5; y < H; y += b * 2) {
+        g.fillRect(b * 0.6, y, b * 1.2, b);
+        g.fillRect(W - b * 1.8, y, b * 1.2, b);
+      }
+    } else if (kind === "round") {
+      const r = b * 3;
+      g.fillStyle = "#fff";
+      g.beginPath();
+      g.rect(0, 0, W, H);
+      g.moveTo(b + r, b);
+      g.arcTo(W - b, b, W - b, H - b, r);
+      g.arcTo(W - b, H - b, b, H - b, r);
+      g.arcTo(b, H - b, b, b, r);
+      g.arcTo(b, b, W - b, b, r);
+      g.fill("evenodd");
+    }
+    g.restore();
+  }
+
+  // web/js/library.js
+  var LIMIT = 30;
+  var open = () => new Promise((res, rej) => {
+    const q = indexedDB.open("creator-studio", 1);
+    q.onupgradeneeded = () => q.result.createObjectStore("works", { keyPath: "id" });
+    q.onsuccess = () => res(q.result);
+    q.onerror = () => rej(q.error);
+  });
+  async function run(mode, fn) {
+    const db = await open();
+    try {
+      return await new Promise((res, rej) => {
+        const t = db.transaction("works", mode), q = fn(t.objectStore("works"));
+        t.oncomplete = () => res(q?.result);
+        t.onerror = t.onabort = () => rej(t.error);
+      });
+    } finally {
+      db.close();
+    }
+  }
+  var listWorks = async () => (await run("readonly", (s) => s.getAll())).sort((a, b) => b.at - a.at);
+  var removeWork = (id) => run("readwrite", (s) => s.delete(id));
+  async function addWork(blob, name, thumb) {
+    const data = await blob.arrayBuffer();
+    await run("readwrite", (s) => s.put({ id: `${Date.now()}-${Math.random().toString(36).slice(2, 6)}`, at: Date.now(), name, type: blob.type, data, thumb }));
+    for (const old of (await listWorks()).slice(LIMIT)) await removeWork(old.id);
+  }
+  var workBlob = (w) => new Blob([w.data], { type: w.type });
+
+  // web/js/main.js
+  var $ = (id) => document.getElementById(id);
+  var STATIC = !!window.CS_STATIC;
+  var canvas = $("view");
+  var history_ = new History();
+  var maskCanvas = document.createElement("canvas");
+  var titleCanvas = document.createElement("canvas");
+  var renderer;
+  var media = null;
+  var tab = "looks";
+  var lastFx = null;
+  var tool = null;
+  var brush = 0.04;
+  var erase = false;
+  var compare = false;
+  var busy = false;
+  var dirtyFlag = false;
+  var frameReq = 0;
+  var audioCtx = null;
+  var audioDest = null;
+  var abort = null;
+  var maskKey = "";
+  var titleKey = "";
+  var saveTimer = 0;
+  var doc = () => history_.doc;
+  var retoucher = createRetoucher();
+  var images = /* @__PURE__ */ new Map();
+  var strength = {};
+  var colors = {};
+  var gains = null;
+  var musicNode = null;
+  var oriented = null;
+  var orientKey = "";
+  var retouchKey = "";
+  var selected = null;
+  var pen = { color: COLORS[2], neon: false };
+  var stroke = null;
+  var cloneFrom = null;
+  var cloneOff = null;
+  var uid = () => Math.random().toString(36).slice(2, 8);
+  var aspect = () => ASPECTS[doc().frame.aspect] || media.w / media.h;
+  function view() {
+    const f = doc().frame, A = aspect(), S = media.w / media.h, contain = f.fit !== "fill";
+    const sx = contain ? Math.max(1, A / S) : S > A ? A / S : 1, sy = contain ? Math.max(1, S / A) : S > A ? 1 : S / A;
+    const angle = f.angle * Math.PI / 180;
+    const z = f.zoom * (contain ? 1 : Math.cos(Math.abs(angle)) + Math.sin(Math.abs(angle)) * Math.max(S, 1 / S));
+    const scale = [sx / z, sy / z];
+    const clampC = (v, s) => s >= 1 ? 0.5 : Math.min(1 - s / 2, Math.max(s / 2, 0.5 + v));
+    return {
+      scale,
+      center: [clampC(f.x, scale[0]), clampC(f.y, scale[1])],
+      srcW: media.w,
+      srcH: media.h,
+      angle,
+      fit: { fill: 0, blur: 1, white: 2, black: 3 }[f.fit]
+    };
+  }
+  function outputSize(maxLong) {
+    const A = aspect(), v = view();
+    const native = Math.max(media.w * Math.min(1, v.scale[0]), media.h * Math.min(1, v.scale[1]));
+    const long = Math.min(maxLong, Math.max(native * (doc().hd > 0 && media.kind === "photo" ? 2 : 1), 320), renderer.maxSize);
+    const even = (n) => Math.max(2, Math.round(n / 2) * 2);
+    return A >= 1 ? [even(long), even(long / A)] : [even(long * A), even(long)];
+  }
+  function syncSource() {
+    if (media.kind !== "photo") return;
+    const d = doc(), o = JSON.stringify(d.orient);
+    if (o !== orientKey) {
+      orientKey = o;
+      retouchKey = "";
+      retoucher.free();
+      oriented = orientSource(media.el, d.orient);
+      media.w = oriented.width;
+      media.h = oriented.height;
+      const k = 1024 / Math.max(media.w, media.h);
+      maskCanvas.width = Math.max(1, Math.round(media.w * k));
+      maskCanvas.height = Math.max(1, Math.round(media.h * k));
+      maskKey = "";
+    }
+    const key = JSON.stringify([d.retouch, d.bgMode, compare]);
+    if (key === retouchKey) return;
+    retouchKey = key;
+    renderer.upload(renderer.src, d.retouch.length && !compare ? retoucher.render(oriented, d.retouch, d.bgMode) : oriented);
+  }
+  function setSize([w, h]) {
+    if (canvas.width !== w || canvas.height !== h) {
+      canvas.width = w;
+      canvas.height = h;
+      renderer.freeTargets();
+    }
+  }
+  function fitPreview() {
+    if (!media || busy) return;
+    syncSource();
+    const box = $("stage").getBoundingClientRect(), A = aspect();
+    const cssW = Math.min(box.width - 16, (box.height - 8) * A), cssH = cssW / A;
+    canvas.style.width = `${Math.max(1, cssW)}px`;
+    canvas.style.height = `${Math.max(1, cssH)}px`;
+    const dpr = Math.min(devicePixelRatio || 1, 2);
+    setSize(outputSize(Math.min(PREVIEW_SIDE, Math.max(cssW, cssH) * dpr)));
+    draw();
+  }
+  function syncMask() {
+    const k = JSON.stringify(doc().mask.ops);
+    if (k === maskKey) return;
+    maskKey = k;
+    drawMask(maskCanvas, doc().mask.ops);
+    renderer.upload(renderer.maskSrc, maskCanvas);
+  }
+  function segments() {
+    const v = doc().video, start = v.in, end = trimEnd();
+    const cuts = [start, ...v.splits.filter((t) => t > start + 0.05 && t < end - 0.05).sort((a, b) => a - b), end];
+    return cuts.slice(0, -1).map((from, i) => ({ from, to: cuts[i + 1], off: v.removed.includes(from) }));
+  }
+  function skipTarget(t) {
+    const list = segments(), i = list.findIndex((s) => t >= s.from - 0.02 && t < s.to - 0.02);
+    if (i < 0 || !list[i].off) return null;
+    return list.slice(i).find((s) => !s.off)?.from ?? trimEnd();
+  }
+  function outTime() {
+    if (media.kind !== "video") return 0;
+    const t = media.el.currentTime;
+    return segments().reduce((sum, s) => sum + (s.off ? 0 : Math.max(0, Math.min(t, s.to) - s.from)), 0) / doc().video.speed;
+  }
+  function transition() {
+    const v = doc().video, none = { flash: 0, punch: 0, dim: 1 };
+    if (v.transition === "none") return none;
+    const list = segments().filter((s) => !s.off), t = media.el.currentTime;
+    const joins = list.slice(1).map((s) => s.from).concat(list.slice(0, -1).map((s) => s.to));
+    const k = Math.max(0, ...joins.map((j) => 1 - Math.abs(t - j) / (0.25 * v.speed)));
+    return { flash: v.transition === "flash" ? k : 0, punch: v.transition === "zoom" ? k : 0, dim: v.transition === "fade" ? 1 - k : 1 };
+  }
+  function fxTime(exporting) {
+    const t = outTime();
+    if (media.kind !== "video" || exporting || !media.el.paused) return t;
+    const beat = 60 / doc().bpm;
+    return (Math.floor(t / beat) + 0.5) * beat;
+  }
+  function syncTitle() {
+    const d = doc(), t = outTime(), anim = media.kind === "video" && !media.el.paused;
+    const chars = anim && d.titleStyle === "type" ? Math.floor(t * 14) : Infinity;
+    const pop = anim && d.titleStyle === "pop" ? Math.min(1, Math.round((t + 0.05) * 30) / 9) : 1;
+    const whole = media.kind !== "video" || d.titleTime === "all";
+    const visible = whole || (d.titleTime === "start" ? t < 2 : media.el.currentTime > trimEnd() - 2 * d.video.speed);
+    const text = visible ? [...d.title].slice(0, chars).join("") : "";
+    const k = JSON.stringify([text, pop, d.titleStyle, d.titlePos, d.stamp, d.objects, d.border, stroke?.screen.length, canvas.width, canvas.height]);
+    if (k === titleKey) return;
+    titleKey = k;
+    const W = titleCanvas.width = canvas.width, H = titleCanvas.height = canvas.height;
+    const g = titleCanvas.getContext("2d"), size = Math.round(Math.min(W, H) * 0.075);
+    drawBorder(g, W, H, d.border);
+    drawObjects(g, W, H, d.objects, images);
+    if (stroke) {
+      g.save();
+      g.strokeStyle = "rgba(79,124,255,.45)";
+      g.lineCap = g.lineJoin = "round";
+      g.lineWidth = brush * 2 * Math.max(W, H);
+      g.beginPath();
+      g.moveTo(stroke.screen[0][0] * W, stroke.screen[0][1] * H);
+      for (const [x, y] of stroke.screen) g.lineTo(x * W + 0.01, y * H);
+      g.stroke();
+      g.restore();
+    }
+    g.textAlign = "center";
+    g.textBaseline = "middle";
+    g.lineJoin = "round";
+    if (text) {
+      const y = H * { top: 0.14, middle: 0.5, bottom: 0.8 }[d.titlePos], max = W * 0.88;
+      g.save();
+      g.translate(W / 2, y);
+      g.scale(0.4 + 0.6 * pop, 0.4 + 0.6 * pop);
+      g.font = `800 ${size}px system-ui, sans-serif`;
+      if (d.titleStyle === "box") {
+        const bw = Math.min(max, g.measureText(text).width) + size;
+        g.fillStyle = "#fff";
+        g.fillRect(-bw / 2, -size * 0.8, bw, size * 1.6);
+        g.fillStyle = "#111";
+      } else if (d.titleStyle === "neon") {
+        g.shadowColor = "#ff4fd8";
+        g.shadowBlur = size * 0.6;
+        g.fillStyle = "#fff";
+        g.fillText(text, 0, 0, max);
+      } else {
+        g.lineWidth = size * 0.18;
+        g.strokeStyle = "rgba(0,0,0,.65)";
+        g.strokeText(text, 0, 0, max);
+        g.fillStyle = "#fff";
+      }
+      g.fillText(text, 0, 0, max);
+      g.restore();
+    }
+    if (d.stamp) {
+      const n = /* @__PURE__ */ new Date(), two = (v) => String(v).padStart(2, "0");
+      g.font = `700 ${Math.round(size * 0.65)}px ui-monospace, monospace`;
+      g.textAlign = "right";
+      g.fillStyle = "#ff9a2e";
+      g.shadowColor = "rgba(255,90,0,.8)";
+      g.shadowBlur = size * 0.15;
+      g.fillText(`${two(n.getDate())} ${two(n.getMonth() + 1)} '${String(n.getFullYear()).slice(2)}`, W * 0.92, H * 0.93);
+    }
+    renderer.upload(renderer.title, titleCanvas, true);
+  }
+  var trimEnd = () => Math.min(doc().video.out ?? media.el.duration, media.el.duration, doc().video.in + MAX_VIDEO_SECONDS * doc().video.speed);
+  function paint(exporting = false) {
+    if (!media || renderer.lost) return;
+    if (media.kind === "video" && media.el.readyState >= 2) renderer.upload(renderer.src, media.el);
+    syncSource();
+    syncMask();
+    syncTitle();
+    let fade = 1;
+    if (media.kind === "video" && doc().video.fade) {
+      const t = media.el.currentTime;
+      fade = Math.max(0, Math.min(1, (t - doc().video.in) / 0.5, (trimEnd() - t) / 0.5));
+      if (!exporting && media.el.paused) fade = 1;
+    }
+    const tr = media.kind === "video" && (exporting || !media.el.paused) ? transition() : { flash: 0, punch: 0, dim: 1 };
+    renderer.render(doc(), view(), { flash: tr.flash, punch: tr.punch, compare: compare && !exporting, showMask: tab === "mask" && !exporting && !compare, fade: fade * tr.dim, hasTitle: !(compare && !exporting) && !!(doc().title || doc().stamp || doc().objects.length || doc().border !== "none" || stroke), time: fxTime(exporting) });
+  }
+  function paintFull() {
+    syncMask();
+    syncTitle();
+    renderer.render(doc(), view(), { hasTitle: true, time: 0.15 });
+  }
+  function draw() {
+    if (!frameReq && !busy) frameReq = requestAnimationFrame(() => {
+      frameReq = 0;
+      paint();
+    });
+  }
+  function videoLoop() {
+    if (!media || media.kind !== "video" || busy) return;
+    const v = media.el;
+    v.playbackRate = doc().video.speed;
+    if (v.currentTime >= trimEnd()) {
+      v.currentTime = doc().video.in;
+      syncMusic();
+    }
+    const jump = !v.seeking && skipTarget(v.currentTime);
+    if (jump !== null && jump !== false) v.currentTime = jump >= trimEnd() ? doc().video.in : jump;
+    if (gains) {
+      gains.video.gain.value = doc().video.volume;
+      if (gains.music) gains.music.gain.value = doc().video.music;
+    }
+    paint();
+    updateTime();
+    if (!v.paused) requestAnimationFrame(videoLoop);
+  }
+  function updateTime() {
+    const v = media.el;
+    $("seek").value = v.currentTime;
+    $("time").textContent = v.currentTime.toFixed(1);
+    $("trim").textContent = `${doc().video.in.toFixed(1)}–${trimEnd().toFixed(1)} с`;
+    $("play").textContent = v.paused ? "▶" : "❚❚";
+  }
+  function sync() {
+    $("undo").disabled = !history_.canUndo || busy;
+    $("redo").disabled = !history_.canRedo || busy;
+    $("compare").disabled = $("export").disabled = !media || busy;
+    chrome({ loaded: !!media, dirty: dirtyFlag });
+  }
+  var pending = null;
+  function flush() {
+    clearTimeout(saveTimer);
+    if (pending) saveDraft(pending).catch(() => {
+    });
+    pending = null;
+  }
+  function commit() {
+    if (!history_.commit()) return;
+    dirtyFlag = true;
+    haptic();
+    sync();
+    clearTimeout(saveTimer);
+    pending = JSON.stringify({ at: Date.now(), doc: doc() });
+    saveTimer = setTimeout(flush, 1200);
+  }
+  function step(d) {
+    if (!busy && history_.go(d)) {
+      dirtyFlag = true;
+      selected = null;
+      thumbs.clear();
+      haptic();
+      panel();
+      sync();
+      fitPreview();
+      if (media?.kind === "video") updateTime();
+    }
+  }
+  function toast(msg, ms = 3500) {
+    $("toast").textContent = msg;
+    $("toast").hidden = false;
+    clearTimeout(toast.t);
+    toast.t = setTimeout(() => $("toast").hidden = true, ms);
+  }
+  var el = (tag, props = {}, ...kids) => {
+    const n = Object.assign(document.createElement(tag), props);
+    n.append(...kids);
+    return n;
+  };
+  var chip = (label, on, fn) => el("button", { textContent: label, className: on ? "on" : "", onclick: () => {
+    fn();
+    panel();
+  } });
+  var chips = (...k) => el("div", { className: "chips" }, ...k);
+  var hint = (text) => el("div", { className: "hint", textContent: text });
+  function slider(label, min, max, value, set, done = commit, step2 = 0.01) {
+    const k = step2 === 1 ? 1 : 100, out = el("output", { value: Math.round(value * k) });
+    const input = el("input", { type: "range", min, max, step: step2, value, ariaLabel: label });
+    input.oninput = () => {
+      set(Number(input.value));
+      out.value = Math.round(input.value * k);
+      draw();
+    };
+    input.onchange = done;
+    return el("label", { className: "row" }, el("span", { textContent: label }), input, out);
+  }
+  var param = (label, key, min = -1) => slider(label, min, 1, doc().p[key], (v) => doc().p[key] = v);
+  var toolChip = (label, id) => chip(label, tool === id, () => tool = tool === id ? null : id);
+  var thumbs = /* @__PURE__ */ new Map();
+  function thumbnail(key, variant) {
+    if (!thumbs.has(key) && !renderer.lost && (media.kind === "photo" || media.el.readyState >= 2)) {
+      const w = canvas.width, h = canvas.height, A = aspect();
+      setSize(A >= 1 ? [192, Math.round(192 / A)] : [Math.round(192 * A), 192]);
+      syncSource();
+      syncMask();
+      renderer.render(variant(), view(), { time: 0.15 });
+      const c = el("canvas", { width: canvas.width, height: canvas.height });
+      c.getContext("2d").drawImage(canvas, 0, 0);
+      thumbs.set(key, c);
+      setSize([w, h]);
+      paint();
+    }
+    return thumbs.get(key) ?? el("canvas");
+  }
+  var cards = (list) => el("div", { className: "cards" }, ...list);
+  function card(key, label, on, apply, variant, after) {
+    return el(
+      "button",
+      { className: on ? "card on" : "card", onclick: () => {
+        apply();
+        after?.();
+        panel();
+      } },
+      thumbnail(key, variant),
+      el("span", { textContent: label })
+    );
+  }
+  function withLook(d, cfg) {
+    const base = initialDoc();
+    return {
+      ...d,
+      preset: cfg.preset,
+      p: { ...base.p, skin: d.p.skin, ...cfg.p },
+      fx: { ...cfg.fx },
+      stamp: !!cfg.stamp,
+      video: { ...d.video, speed: cfg.speed ?? 1 }
+    };
+  }
+  function clearLook() {
+    const base = initialDoc(), d = doc();
+    Object.assign(d, { preset: "none", p: { ...base.p, skin: d.p.skin }, fx: {}, stamp: false, look: null, video: { ...d.video, speed: 1 } });
+    if (media.kind === "video") media.el.playbackRate = 1;
+    draw();
+    commit();
+  }
+  function applyLook(id, cfg) {
+    Object.assign(doc(), withLook(doc(), cfg), { look: id });
+    lastFx = null;
+    if (media.kind === "video") media.el.playbackRate = doc().video.speed;
+    draw();
+    commit();
+  }
+  var toolHint = (id) => ({
+    clone: "Сначала коснитесь места-образца, затем ведите там, куда его перенести.",
+    bg: "Закрасьте человека или предмет, который нужно сохранить. Остальное заменится.",
+    heal: "Коснитесь прыщика или пятна.",
+    remove: "Закрасьте небольшой лишний объект. На простом фоне результат лучше.",
+    redeye: "Коснитесь красного зрачка.",
+    teeth: "Проведите по зубам.",
+    eyes: "Коснитесь радужки.",
+    hair: "Проведите по волосам."
+  })[id] ?? "Проведите по нужному месту.";
+  var swatches = (value, set) => el(
+    "div",
+    { className: "chips" },
+    ...COLORS.concat(["#3f8fd6", "#8a3b1e", "#c02b4a"]).map((c) => {
+      const b = el("button", { className: c === value ? "swatch on" : "swatch", ariaLabel: `Цвет ${c}`, onclick: () => {
+        set(c);
+        panel();
+      } });
+      b.style.setProperty("--c", c);
+      return b;
+    })
+  );
+  function addObject(o) {
+    const obj = { id: uid(), x: 0.5, y: 0.45, rot: 0, ...o };
+    doc().objects.push(obj);
+    selected = obj.id;
+    draw();
+    commit();
+    panel();
+  }
+  function objectControls() {
+    const o = doc().objects.find((x) => x.id === selected && x.type !== "draw");
+    if (!o) return doc().objects.some((x) => x.type !== "draw") ? [hint("Коснитесь элемента на кадре, чтобы изменить или удалить.")] : [];
+    const find = () => doc().objects.find((x) => x.id === selected);
+    return [
+      slider("Размер", 0.05, 0.9, o.size, (v) => find().size = v),
+      slider("Прозрачность", 0, 0.95, 1 - (o.alpha ?? 1), (v) => find().alpha = 1 - v),
+      slider("Поворот", -180, 180, o.rot, (v) => find().rot = v, commit, 1),
+      ...o.color ? [swatches(o.color, (c) => {
+        find().color = c;
+        draw();
+        commit();
+      })] : [],
+      chips(
+        chip("🗑 Удалить", false, () => {
+          doc().objects = doc().objects.filter((x) => x.id !== selected);
+          selected = null;
+          draw();
+          commit();
+        }),
+        chip("Готово", false, () => selected = null)
+      )
+    ];
+  }
+  var LABELS = {
+    exposure: "Экспозиция",
+    brightness: "Яркость",
+    contrast: "Контраст",
+    saturation: "Насыщенность",
+    warmth: "Теплота",
+    vignette: "Виньетка",
+    grain: "Зерно",
+    sharp: "Резкость",
+    blur: "Размытие",
+    skin: "Гладкость кожи",
+    highlights: "Света",
+    shadows: "Тени",
+    fade: "Выцветание",
+    hue: "Сдвиг цвета",
+    tint: "Оттенок",
+    vibrance: "Сочность",
+    clarity: "Чёткость",
+    curveS: "Кривая: тени",
+    curveM: "Кривая: середина",
+    curveH: "Кривая: света"
+  };
+  function changes() {
+    const d = doc(), base = initialDoc(), out = [], add = (label, undo) => out.push([label, undo]);
+    const drop = (key, item) => () => {
+      doc()[key] = doc()[key].filter((x) => x !== item);
+    };
+    if (d.look) add(`Образ: ${LOOKS[d.look][0]}`, () => {
+      const x = doc();
+      Object.assign(x, { preset: "none", p: base.p, fx: {}, stamp: false, look: null });
+      x.video.speed = 1;
+    });
+    if (d.preset !== "none") add(`Фильтр: ${PRESETS[d.preset][0]}`, () => {
+      doc().preset = "none";
+    });
+    for (const id of Object.keys(d.fx)) add(`Эффект: ${FX.find((f) => f[0] === id)[1]}`, () => delete doc().fx[id]);
+    for (const [k, v] of Object.entries(d.p)) if (v !== base.p[k]) add(`${LABELS[k] ?? "Сила фильтра"}: ${Math.round(v * 100)}`, () => {
+      doc().p[k] = base.p[k];
+    });
+    d.retouch.forEach((o, i) => add(`${i + 1}. Ретушь: ${RETOUCH[o.tool][0]}`, drop("retouch", o)));
+    d.warps.forEach((w, i) => add(`Форма ${i + 1}: ${w.type === "push" ? "пластика" : w.s > 0 ? "увеличение" : "уменьшение"}`, drop("warps", w)));
+    if (d.mask.ops.length || d.scope === "mask") add("Маска", () => {
+      doc().mask = base.mask;
+      doc().scope = "all";
+      tool = null;
+    });
+    if (d.orient.rot || d.orient.flip) add("Поворот и отражение", () => {
+      const x = doc();
+      if (x.orient.flip) transformDoc(x, "flip");
+      while (x.orient.rot) transformDoc(x, "rotate");
+    });
+    if (JSON.stringify(d.frame) !== JSON.stringify(base.frame)) add("Кадрирование", () => {
+      doc().frame = base.frame;
+    });
+    if (d.border !== "none") add(`Рамка: ${BORDERS[d.border]}`, () => {
+      doc().border = "none";
+    });
+    if (d.hd) add(`HD качество: ${Math.round(d.hd * 100)}`, () => {
+      doc().hd = 0;
+    });
+    if (d.video.splits.length) add(`Разрезы: ${d.video.splits.length}`, () => {
+      doc().video.splits = [];
+      doc().video.removed = [];
+    });
+    if (d.video.transition !== "none") add("Переход", () => {
+      doc().video.transition = "none";
+    });
+    if (d.video.volume !== 1) add("Громкость видео", () => {
+      doc().video.volume = 1;
+      if (gains) gains.video.gain.value = 1;
+    });
+    if (media.music) add("Музыка", removeMusic);
+    if (d.title) add("Титр", () => {
+      doc().title = "";
+    });
+    if (d.stamp) add("Дата", () => {
+      doc().stamp = false;
+    });
+    d.objects.forEach((o, i) => add(`${i + 1}. ${{ sticker: `Стикер ${o.text}`, text: "Надпись", shape: "Фигура", draw: "Линия", photo: "Фото" }[o.type]}`, drop("objects", o)));
+    if (d.video.speed !== 1) add(`Скорость ${d.video.speed}×`, () => {
+      doc().video.speed = 1;
+    });
+    if (d.video.fade) add("Плавное начало и конец", () => {
+      doc().video.fade = false;
+    });
+    if (d.video.in || d.video.out !== null) add("Обрезка видео", () => {
+      doc().video.in = 0;
+      doc().video.out = null;
+    });
+    return out;
+  }
+  function autoColor() {
+    const c = el("canvas", { width: 64, height: 64 }), g = c.getContext("2d", { willReadFrequently: true });
+    g.drawImage(media.kind === "photo" ? oriented : media.el, 0, 0, 64, 64);
+    const px = g.getImageData(0, 0, 64, 64).data, l = [], sum = [0, 0, 0];
+    for (let i = 0; i < px.length; i += 4) {
+      l.push((0.2126 * px[i] + 0.7152 * px[i + 1] + 0.0722 * px[i + 2]) / 255);
+      for (let k = 0; k < 3; k++) sum[k] += px[i + k];
+    }
+    l.sort((a, b) => a - b);
+    const lo = l[Math.floor(l.length * 0.02)], mid = l[l.length >> 1], hi = l[Math.floor(l.length * 0.98)];
+    const clamp2 = (v, a, b) => Math.round(Math.min(b, Math.max(a, v)) * 100) / 100;
+    Object.assign(doc().p, {
+      exposure: clamp2(Math.log2(0.45 / Math.max(0.05, mid)) * 0.45, -0.5, 0.7),
+      contrast: clamp2((0.8 - (hi - lo)) * 0.6, 0, 0.45),
+      shadows: clamp2((0.4 - mid) * 0.8, 0, 0.4),
+      warmth: clamp2((sum[2] - sum[0]) / (sum[0] + sum[2] + 1) * 1.2, -0.35, 0.35),
+      vibrance: 0.15
+    });
+    draw();
+    commit();
+  }
+  function portraitHD() {
+    const d = doc();
+    if (d.hd) {
+      d.hd = 0;
+      d.p.skin = d.p.clarity = d.p.shadows = d.p.vibrance = 0;
+    } else {
+      d.hd = 0.7;
+      Object.assign(d.p, { skin: 0.35, clarity: 0.15, shadows: 0.12, vibrance: 0.1 });
+    }
+    draw();
+    commit();
+    toast(d.hd ? "Портрет HD включён: фото сохранится в 2 раза крупнее" : "Портрет HD выключен");
+  }
+  function splitHere() {
+    const t = Math.round(media.el.currentTime * 100) / 100, seg = segments().find((s) => t > s.from + 0.3 && t < s.to - 0.3);
+    if (!seg) return toast("Перемотайте ползунком к месту разреза (не у самого края)");
+    doc().video.splits.push(t);
+    if (seg.off) doc().video.removed.push(t);
+    commit();
+    toast("Разрезано");
+  }
+  async function freezeFrame() {
+    const v = media.el;
+    v.pause();
+    const c = el("canvas", { width: v.videoWidth, height: v.videoHeight });
+    c.getContext("2d").drawImage(v, 0, 0);
+    const blob = await toBlob(c, "image/jpeg", 0.95);
+    openFile(new File([blob], "frame.jpg", { type: "image/jpeg" }));
+  }
+  async function makeCollage(files) {
+    const list = [...files].slice(0, 4);
+    if (list.length < 2) return toast("Выберите от 2 до 4 фото");
+    const layout = {
+      2: [[0, 0, 1, 0.5], [0, 0.5, 1, 0.5]],
+      3: [[0, 0, 1, 0.5], [0, 0.5, 0.5, 0.5], [0.5, 0.5, 0.5, 0.5]],
+      4: [[0, 0, 0.5, 0.5], [0.5, 0, 0.5, 0.5], [0, 0.5, 0.5, 0.5], [0.5, 0.5, 0.5, 0.5]]
+    }[list.length];
+    const c = el("canvas", { width: 1440, height: 2560 }), g = c.getContext("2d"), gap = 16;
+    g.fillStyle = "#fff";
+    g.fillRect(0, 0, c.width, c.height);
+    try {
+      for (const [i, file] of list.entries()) {
+        const bmp = await decodePhoto(file, 1600), [x, y, w, h] = layout[i];
+        const bx = x * c.width + gap / 2, by = y * c.height + gap / 2, bw = w * c.width - gap, bh = h * c.height - gap;
+        const k = Math.max(bw / bmp.width, bh / bmp.height), sw = bw / k, sh = bh / k;
+        g.drawImage(bmp, (bmp.width - sw) / 2, (bmp.height - sh) / 2, sw, sh, bx, by, bw, bh);
+        bmp.close();
+      }
+      const blob = await toBlob(c, "image/jpeg", 0.95);
+      await openFile(new File([blob], "collage.jpg", { type: "image/jpeg" }));
+    } catch {
+      toast("Одно из фото не открылось");
+    }
+  }
+  $("collage").onchange = (e) => {
+    const files = [...e.target.files];
+    e.target.value = "";
+    if (files.length) makeCollage(files);
+  };
+  $("collageStart").onclick = (e) => {
+    e.preventDefault();
+    $("collage").click();
+  };
+  function panel() {
+    const d = doc(), box = $("panel");
+    const video = media?.kind === "video";
+    const effects = FX.filter(([, , onlyVideo]) => video || !onlyVideo);
+    const views = {
+      looks: () => [
+        cards(Object.entries(LOOKS).filter(([, l]) => video || !l[2]).map(([id, [name, cfg]]) => card(`look:${id}`, name, d.look === id, () => d.look === id ? clearLook() : applyLook(id, cfg), () => withLook(d, cfg)))),
+        hint("Один тап — готовый образ, повторный тап — отмена.")
+      ],
+      effects: () => [
+        cards(effects.map(([id, name]) => card(
+          `fx:${id}`,
+          name,
+          !!d.fx[id],
+          () => {
+            if (d.fx[id]) {
+              delete d.fx[id];
+              lastFx = null;
+            } else {
+              d.fx[id] = 0.7;
+              lastFx = id;
+            }
+            draw();
+            commit();
+          },
+          () => ({ ...d, fx: { [id]: 0.8 }, scope: "all" })
+        ))),
+        ...lastFx && d.fx[lastFx] ? [slider(FX.find((f) => f[0] === lastFx)[1], 0.05, 1, d.fx[lastFx], (v) => d.fx[lastFx] = v)] : [],
+        chips(chip("Убрать все эффекты", false, () => {
+          d.fx = {};
+          lastFx = null;
+          draw();
+          commit();
+        }))
+      ],
+      presets: () => [
+        cards(Object.entries(PRESETS).map(([id, [name]]) => card(
+          `preset:${id}`,
+          name,
+          d.preset === id,
+          () => {
+            d.preset = d.preset === id ? "none" : id;
+            draw();
+            commit();
+          },
+          () => ({ ...d, preset: id, scope: "all" })
+        ))),
+        param("Сила", "intensity", 0)
+      ],
+      video: () => {
+        const list = segments(), v = d.video;
+        return [
+          chips(
+            chip("✂ Разрезать", false, splitHere),
+            chip("Стоп-кадр в фото", false, freezeFrame),
+            chip(media.music ? "Сменить музыку" : "♫ Добавить музыку", false, () => $("music").click())
+          ),
+          ...list.length > 1 ? [
+            chips(...list.map((s, i) => chip(`${s.off ? "✕ " : ""}${i + 1}: ${s.from.toFixed(1)}–${s.to.toFixed(1)}`, !s.off, () => {
+              if (s.off) v.removed = v.removed.filter((x) => x !== s.from);
+              else if (list.filter((x) => !x.off).length > 1) v.removed.push(s.from);
+              else return toast("Хотя бы один кусок должен остаться");
+              commit();
+              paint();
+            }))),
+            hint("Тап по куску убирает или возвращает его."),
+            chips(...[["none", "Без перехода"], ["fade", "Затемнение"], ["flash", "Вспышка"], ["zoom", "Наезд"]].map(([k, n]) => chip(n, v.transition === k, () => {
+              v.transition = k;
+              commit();
+            })))
+          ] : [],
+          chips(...[0.5, 1, 1.5, 2].map((s) => chip(`${s}×`, v.speed === s, () => {
+            v.speed = s;
+            media.el.playbackRate = s;
+            updateTime();
+            commit();
+          }))),
+          slider("Громкость видео", 0, 1, v.volume, (x) => {
+            doc().video.volume = x;
+            if (gains) gains.video.gain.value = x;
+          }, () => {
+            ensureAudio();
+            commit();
+          }),
+          ...media.music ? [
+            slider("Громкость музыки", 0, 1, v.music, (x) => {
+              doc().video.music = x;
+              if (gains?.music) gains.music.gain.value = x;
+            }),
+            chips(chip("Убрать музыку", false, removeMusic))
+          ] : [],
+          slider("Темп, BPM", 60, 180, d.bpm, (x) => d.bpm = Math.round(x), commit, 1),
+          chips(chip("Плавное начало и конец", v.fade, () => {
+            v.fade = !v.fade;
+            commit();
+          }))
+        ];
+      },
+      color: () => [
+        slider("HD качество", 0, 1, d.hd, (v) => d.hd = v),
+        chips(chip("✨ Авто", false, autoColor), chip("Сбросить цвет", false, () => {
+          const skin = d.p.skin;
+          d.p = { ...initialDoc().p, skin };
+          d.hd = 0;
+          draw();
+          commit();
+        })),
+        param("Экспозиция", "exposure"),
+        param("Яркость", "brightness"),
+        param("Контраст", "contrast"),
+        param("Света", "highlights"),
+        param("Тени", "shadows"),
+        param("Выцветание", "fade", 0),
+        param("Насыщенность", "saturation"),
+        param("Теплота", "warmth"),
+        param("Оттенок", "tint"),
+        param("Сдвиг цвета", "hue"),
+        param("Виньетка", "vignette", 0),
+        param("Зерно", "grain", 0),
+        param("Резкость", "sharp", 0),
+        param("Размытие", "blur", 0),
+        param("Сочность", "vibrance"),
+        param("Чёткость", "clarity"),
+        hint("Кривые"),
+        param("Кривая: тени", "curveS"),
+        param("Кривая: середина", "curveM"),
+        param("Кривая: света", "curveH")
+      ],
+      retouch: () => {
+        const shapeTools = [["push", "Пластика"], ["pinch", "Уменьшить"], ["bulge", "Увеличить"]];
+        const brushTools = video ? [] : Object.entries(RETOUCH).map(([id, [name]]) => [id, name]);
+        const current = RETOUCH[tool];
+        const mine = d.retouch.filter((o) => o.tool === tool);
+        return [
+          chips(...[...brushTools, ...shapeTools].map(([id, name]) => toolChip(name, id))),
+          ...tool && (current || shapeTools.some((t) => t[0] === tool)) ? [slider("Размер кисти", 0.02, 0.3, brush * 2, (v) => brush = v / 2, () => {
+          })] : [],
+          ...current ? [
+            slider("Сила", 0.05, 1, strength[tool] ?? current[1], (v) => {
+              strength[tool] = v;
+              const last = doc().retouch.findLast((o) => o.tool === tool);
+              if (last) last.s = v;
+            }),
+            ...current[2] ? [swatches(colors[tool] ?? current[2], (c) => {
+              colors[tool] = c;
+              const last = doc().retouch.findLast((o) => o.tool === tool);
+              if (last) {
+                last.color = c;
+                draw();
+                commit();
+              }
+            })] : [],
+            ...tool === "bg" ? [chips(...Object.entries(BG_MODES).map(([k, n]) => chip(n, d.bgMode === k, () => {
+              d.bgMode = k;
+              draw();
+              commit();
+            })))] : [],
+            hint(toolHint(tool)),
+            chips(
+              ...tool === "clone" ? [chip("Новый образец", false, () => {
+                cloneFrom = cloneOff = null;
+              })] : [],
+              ...mine.length ? [
+                chip("↶ Убрать мазок", false, () => {
+                  d.retouch.splice(d.retouch.lastIndexOf(mine.at(-1)), 1);
+                  draw();
+                  commit();
+                }),
+                chip(`Отменить инструмент (${mine.length})`, false, () => {
+                  d.retouch = d.retouch.filter((o) => o.tool !== tool);
+                  draw();
+                  commit();
+                })
+              ] : [],
+              chip("Готово", false, () => tool = null)
+            )
+          ] : [],
+          ...!current ? [
+            param("Гладкость кожи (авто)", "skin", 0),
+            chips(
+              chip(d.hd ? "✓ Портрет HD" : "Портрет HD", !!d.hd, () => portraitHD()),
+              chip("Улучшить портрет", false, () => {
+                Object.assign(d.p, { skin: 0.5, clarity: 0.2, sharp: 0.25, shadows: 0.2, vibrance: 0.15 });
+                draw();
+                commit();
+              }),
+              ...d.warps.length ? [chip("Отменить форму", false, () => {
+                d.warps = [];
+                draw();
+                commit();
+              })] : []
+            ),
+            hint(video ? "Для видео доступны пластика и авто-сглаживание." : "Выберите инструмент и проведите по нужному месту. Два пальца — масштаб.")
+          ] : []
+        ];
+      },
+      mask: () => [
+        chips(
+          chip("Весь кадр", d.scope === "all", () => {
+            d.scope = "all";
+            tool = null;
+            draw();
+            commit();
+          }),
+          chip("Только зона", d.scope === "mask", () => {
+            d.scope = "mask";
+            tool ??= "brush";
+            draw();
+            commit();
+          })
+        ),
+        chips(
+          toolChip("Кисть", "brush"),
+          toolChip("Прямоугольник", "rect"),
+          toolChip("Круг", "ellipse"),
+          chip("Ластик", erase, () => erase = !erase),
+          chip("Инверсия", d.mask.invert, () => {
+            d.mask.invert = !d.mask.invert;
+            draw();
+            commit();
+          }),
+          chip("Сброс", false, () => {
+            d.mask.ops = [];
+            d.mask.invert = false;
+            draw();
+            commit();
+          })
+        ),
+        slider("Растушёвка", 0, 1, d.mask.feather, (v) => d.mask.feather = v),
+        slider("Кисть", 0.02, 0.3, brush * 2, (v) => brush = v / 2, () => {
+        })
+      ],
+      frame: () => [
+        chips(...Object.keys(ASPECTS).map((a) => chip(a, d.frame.aspect === a, () => {
+          d.frame.aspect = a;
+          fitPreview();
+          commit();
+        }))),
+        ...video ? [] : [chips(
+          chip("⟳ Повернуть", false, () => {
+            transformDoc(d, "rotate");
+            fitPreview();
+            commit();
+          }),
+          chip("⇋ Отразить", false, () => {
+            transformDoc(d, "flip");
+            fitPreview();
+            commit();
+          })
+        )],
+        chips(...[["fill", "Заполнить"], ["blur", "Вписать: блюр"], ["white", "Белые поля"], ["black", "Чёрные поля"]].map(([k, n]) => chip(n, d.frame.fit === k, () => {
+          d.frame.fit = k;
+          d.frame.x = d.frame.y = 0;
+          fitPreview();
+          commit();
+        }))),
+        slider("Масштаб", 1, 4, d.frame.zoom, (v) => d.frame.zoom = v),
+        slider("Горизонт, °", -20, 20, d.frame.angle, (v) => d.frame.angle = v, commit, 1),
+        chips(...Object.entries(BORDERS).map(([k, n]) => chip(n, d.border === k, () => {
+          d.border = k;
+          draw();
+          commit();
+        }))),
+        chips(chip("Сбросить кадр", false, () => {
+          if (d.orient.flip) transformDoc(d, "flip");
+          while (d.orient.rot) transformDoc(d, "rotate");
+          d.frame = initialDoc().frame;
+          d.border = "none";
+          fitPreview();
+          commit();
+        })),
+        hint("Перетаскивайте кадр пальцем, два пальца или колесо меняют масштаб.")
+      ],
+      text: () => {
+        const input = el("input", { type: "text", maxLength: 60, value: d.title, placeholder: "Текст титра", ariaLabel: "Титр" });
+        input.oninput = () => {
+          doc().title = input.value;
+          draw();
+        };
+        input.onchange = commit;
+        input.onkeydown = (e) => e.key === "Enter" && input.blur();
+        const pick = (key, options) => chips(...options.filter(Boolean).map(([v, label]) => chip(label, d[key] === v, () => {
+          d[key] = v;
+          draw();
+          commit();
+        })));
+        return [
+          el("div", { className: "row" }, input),
+          pick("titleStyle", [["outline", "Обводка"], ["box", "Плашка"], ["neon", "Неон"], video && ["type", "Печатная машинка"], video && ["pop", "Выпрыгивание"]]),
+          ...video ? [pick("titleTime", [["all", "Всё видео"], ["start", "Первые 2 с"], ["end", "Последние 2 с"]])] : [],
+          pick("titlePos", [["top", "Сверху"], ["middle", "По центру"], ["bottom", "Снизу"]]),
+          chips(
+            chip("Дата как на цифровике", d.stamp, () => {
+              d.stamp = !d.stamp;
+              draw();
+              commit();
+            }),
+            chip("+ Ещё надпись", false, () => addObject({ type: "text", text: d.title || "Текст", color: "#ffffff", size: 0.2 })),
+            chip("Убрать титр", false, () => {
+              d.title = "";
+              draw();
+              commit();
+            })
+          ),
+          ...objectControls()
+        ];
+      },
+      stickers: () => [
+        chips(...STICKERS.map((s) => chip(s, false, () => addObject({ type: "sticker", text: s, size: 0.2 })))),
+        chips(
+          ...Object.entries(SHAPES).map(([k, n]) => chip(n, false, () => addObject({ type: "shape", shape: k, color: "#ffffff", size: 0.3 }))),
+          chip("+ Фото", false, () => $("extra").click()),
+          chip("▦ Коллаж", false, () => $("collage").click())
+        ),
+        ...objectControls()
+      ],
+      draw: () => [
+        swatches(pen.color, (c) => pen.color = c),
+        slider("Толщина", 4e-3, 0.08, brush / 4, (v) => brush = v * 4, () => {
+        }, 2e-3),
+        chips(
+          chip("Неон", pen.neon, () => pen.neon = !pen.neon),
+          ...d.objects.some((o) => o.type === "draw") ? [
+            chip("↶ Убрать линию", false, () => {
+              d.objects.splice(d.objects.findLastIndex((o) => o.type === "draw"), 1);
+              draw();
+              commit();
+            }),
+            chip("Стереть всё", false, () => {
+              d.objects = d.objects.filter((o) => o.type !== "draw");
+              draw();
+              commit();
+            })
+          ] : []
+        ),
+        hint("Рисуйте пальцем по кадру.")
+      ],
+      changes: () => {
+        const list = changes();
+        return list.length ? [
+          chips(chip("Отменить всё", false, () => {
+            history_.doc = initialDoc();
+            selected = null;
+            fitPreview();
+            commit();
+          })),
+          ...list.map(([label, undo]) => el(
+            "div",
+            { className: "row change" },
+            el("span", { textContent: label }),
+            el("button", { textContent: "✕", ariaLabel: `Отменить: ${label}`, onclick: () => {
+              undo();
+              fitPreview();
+              commit();
+              panel();
+            } })
+          ))
+        ] : [hint("Пока без изменений. Здесь появится каждая правка, и любую можно убрать отдельно.")];
+      }
+    };
+    const scroll = box.querySelector(".cards, .chips")?.scrollLeft ?? 0, top = box.scrollTop;
+    $("tabs").querySelector("[data-tab=video]").hidden = !video;
+    box.replaceChildren(...media ? views[tab]() : [hint("Сначала загрузите фото или видео.")]);
+    const row = box.querySelector(".cards, .chips");
+    if (row) row.scrollLeft = scroll;
+    box.scrollTop = top;
+  }
+  $("tabs").onclick = (e) => {
+    const b = e.target.closest("button");
+    if (!b) return;
+    tab = b.dataset.tab;
+    thumbs.clear();
+    selected = null;
+    $("panel").replaceChildren();
+    tool = tab === "mask" && doc().scope === "mask" ? "brush" : null;
+    [...$("tabs").children].forEach((x) => x.classList.toggle("on", x === b));
+    panel();
+    draw();
+  };
+  var pointers = /* @__PURE__ */ new Map();
+  var gesture = null;
+  function toScreen(e) {
+    const r = canvas.getBoundingClientRect();
+    return [(e.clientX - r.left) / r.width, (e.clientY - r.top) / r.height];
+  }
+  function toSource(e) {
+    const v = view(), [u, w] = toScreen(e), long = Math.max(media.w, media.h), ax = media.w / long, ay = media.h / long;
+    const x = (u - 0.5) * v.scale[0] * ax, y = (w - 0.5) * v.scale[1] * ay, cs = Math.cos(v.angle), sn = Math.sin(v.angle);
+    return [v.center[0] + (cs * x - sn * y) / ax, v.center[1] + (sn * x + cs * y) / ay];
+  }
+  var round = (n) => Math.round(n * 1e4) / 1e4;
+  canvas.addEventListener("pointerdown", (e) => {
+    if (!media || busy) return;
+    canvas.setPointerCapture(e.pointerId);
+    pointers.set(e.pointerId, e);
+    const d = doc(), at = toSource(e).map(round), v = view();
+    if (pointers.size === 2) {
+      if (gesture?.undo) gesture.undo();
+      const [a, b] = [...pointers.values()];
+      stroke = null;
+      gesture = { type: "pinch", dist: Math.hypot(a.clientX - b.clientX, a.clientY - b.clientY), zoom: d.frame.zoom };
+      return draw();
+    }
+    const sourceRadius = () => round(brush * Math.max(Math.min(1, v.scale[0]) * media.w, Math.min(1, v.scale[1]) * media.h) / Math.max(media.w, media.h));
+    if (tab === "draw") {
+      const o = { id: uid(), type: "draw", color: pen.color, neon: pen.neon, size: round(brush / 4), pts: [toScreen(e).map(round)] };
+      d.objects.push(o);
+      gesture = { type: "draw", o, undo: () => d.objects.pop() };
+    } else if (tab === "stickers" || tab === "text") {
+      const [x, y] = toScreen(e), r = canvas.getBoundingClientRect(), base = Math.min(r.width, r.height);
+      const hit = d.objects.findLast((o) => o.type !== "draw" && Math.hypot((o.x - x) * r.width, (o.y - y) * r.height) < Math.max(28, o.size * base * (o.type === "photo" ? 1 : 0.6)));
+      if (hit) {
+        selected = hit.id;
+        gesture = { type: "move", o: hit, x, y, ox: hit.x, oy: hit.y };
+        panel();
+      } else gesture = { type: "pan", x: e.clientX, y: e.clientY, cx: v.center[0] - 0.5, cy: v.center[1] - 0.5 };
+    } else if (tab === "retouch" && RETOUCH[tool] && media.kind === "photo") {
+      if (tool === "clone" && !cloneFrom) {
+        cloneFrom = at;
+        toast("Образец выбран. Теперь ведите в другом месте");
+        gesture = { type: "none" };
+        return;
+      }
+      const op = { id: uid(), tool, s: strength[tool] ?? RETOUCH[tool][1], r: sourceRadius(), pts: [at] };
+      if (RETOUCH[tool][2]) op.color = colors[tool] ?? RETOUCH[tool][2];
+      if (tool === "clone") {
+        cloneOff ??= [round(cloneFrom[0] - at[0]), round(cloneFrom[1] - at[1])];
+        op.off = cloneOff;
+      }
+      stroke = { op, screen: [toScreen(e)] };
+      gesture = { type: "retouch" };
+    } else if (["brush", "rect", "ellipse"].includes(tool) && d.scope === "mask") {
+      const op = tool === "brush" ? { type: tool, erase, r: round(brush * Math.max(v.scale[0] * media.w, v.scale[1] * media.h) / Math.max(media.w, media.h)), pts: [at] } : { type: tool, erase, a: at, b: at };
+      d.mask.ops.push(op);
+      gesture = { type: "mask", op, undo: () => d.mask.ops.pop() };
+    } else if (["push", "pinch", "bulge"].includes(tool)) {
+      if (d.warps.length >= 32) return toast("Достигнут лимит 32 правки формы");
+      const r = round(brush * 2 * Math.max(v.scale[0] * media.w, v.scale[1] * media.h) / Math.max(media.w, media.h));
+      const w = { type: tool === "push" ? "push" : "scale", x: at[0], y: at[1], r, dx: 0, dy: 0, s: tool === "bulge" ? 0.3 : tool === "pinch" ? -0.3 : 0 };
+      d.warps.push(w);
+      gesture = { type: "warp", w, undo: () => d.warps.pop() };
+    } else {
+      gesture = { type: "pan", x: e.clientX, y: e.clientY, cx: v.center[0] - 0.5, cy: v.center[1] - 0.5 };
+    }
+    draw();
+  });
+  canvas.addEventListener("pointermove", (e) => {
+    if (!pointers.has(e.pointerId) || !gesture) return;
+    pointers.set(e.pointerId, e);
+    const d = doc(), r = canvas.getBoundingClientRect();
+    if (gesture.type === "pinch") {
+      if (pointers.size < 2) return;
+      const [a, b] = [...pointers.values()];
+      d.frame.zoom = Math.min(4, Math.max(1, gesture.zoom * Math.hypot(a.clientX - b.clientX, a.clientY - b.clientY) / gesture.dist));
+    } else if (gesture.type === "pan") {
+      const v = view();
+      d.frame.x = gesture.cx - (e.clientX - gesture.x) / r.width * v.scale[0];
+      d.frame.y = gesture.cy - (e.clientY - gesture.y) / r.height * v.scale[1];
+    } else if (gesture.type === "draw") {
+      gesture.o.pts.push(toScreen(e).map(round));
+    } else if (gesture.type === "move") {
+      const [x, y] = toScreen(e);
+      gesture.o.x = round(gesture.ox + x - gesture.x);
+      gesture.o.y = round(gesture.oy + y - gesture.y);
+    } else if (gesture.type === "retouch") {
+      const at = toSource(e).map(round), last = stroke.op.pts.at(-1);
+      if (Math.hypot(at[0] - last[0], at[1] - last[1]) > 4e-3) {
+        stroke.op.pts.push(at);
+        stroke.screen.push(toScreen(e));
+      }
+    } else if (gesture.type !== "none") {
+      const at = toSource(e).map(round);
+      if (gesture.type === "mask") {
+        if (gesture.op.type === "brush") {
+          const last = gesture.op.pts.at(-1);
+          if (Math.hypot(at[0] - last[0], at[1] - last[1]) > 4e-3) gesture.op.pts.push(at);
+        } else gesture.op.b = at;
+      } else if (gesture.w.type === "push") {
+        const lim = (v) => Math.max(-gesture.w.r * 0.5, Math.min(gesture.w.r * 0.5, v));
+        gesture.w.dx = round(lim(at[0] - gesture.w.x));
+        gesture.w.dy = round(lim(at[1] - gesture.w.y));
+      }
+    }
+    draw();
+  });
+  for (const type of ["pointerup", "pointercancel"]) canvas.addEventListener(type, (e) => {
+    if (!pointers.delete(e.pointerId) || pointers.size) return;
+    if (stroke && type === "pointerup") {
+      doc().retouch.push(stroke.op);
+    }
+    stroke = null;
+    gesture = null;
+    draw();
+    commit();
+    if (["frame", "retouch", "draw", "changes"].includes(tab)) panel();
+  });
+  canvas.addEventListener("wheel", (e) => {
+    e.preventDefault();
+    if (busy) return;
+    doc().frame.zoom = Math.min(4, Math.max(1, doc().frame.zoom * Math.exp(-e.deltaY * 1e-3)));
+    draw();
+    clearTimeout(canvas.wheelTimer);
+    canvas.wheelTimer = setTimeout(commit, 300);
+  }, { passive: false });
+  function unload() {
+    flush();
+    removeMusic();
+    gains = null;
+    thumbs.clear();
+    lastFx = selected = tool = cloneFrom = cloneOff = stroke = null;
+    oriented = null;
+    orientKey = retouchKey = "";
+    retoucher.free();
+    images.forEach((i) => i.close());
+    images.clear();
+    if (tab === "video") {
+      tab = "looks";
+      [...$("tabs").children].forEach((x) => x.classList.toggle("on", x.dataset.tab === tab));
+    }
+    media?.close();
+    media = null;
+    maskKey = titleKey = "";
+    dirtyFlag = false;
+    tool = null;
+    audioDest = null;
+    audioCtx?.close();
+    audioCtx = null;
+    renderer?.freeTargets();
+    canvas.width = canvas.height = 2;
+    canvas.hidden = $("timeline").hidden = true;
+    $("empty").hidden = false;
+    $("file").value = "";
+  }
+  $("file").onchange = (e) => e.target.files[0] && openFile(e.target.files[0]);
+  async function openFile(file) {
+    if (busy) return;
+    if (media && dirtyFlag && !await confirm("Открыть другой файл? Текущие правки пропадут.")) return;
+    try {
+      const next = await openMedia(file);
+      unload();
+      media = next;
+      renderer ??= new Renderer(canvas, () => {
+        maskKey = titleKey = retouchKey = "";
+        fitPreview();
+      });
+      history_.reset(initialDoc());
+      const draft = await loadDraft();
+      if (draft?.doc && await confirm("Применить настройки из черновика?")) history_.reset({
+        ...initialDoc(),
+        ...draft.doc,
+        p: { ...initialDoc().p, ...draft.doc.p },
+        frame: { ...initialDoc().frame, ...draft.doc.frame },
+        video: initialDoc().video,
+        objects: (draft.doc.objects ?? []).filter((o) => o.type !== "photo")
+      });
+      const k = 1024 / Math.max(media.w, media.h);
+      maskCanvas.width = Math.max(1, Math.round(media.w * k));
+      maskCanvas.height = Math.max(1, Math.round(media.h * k));
+      const link = startParam();
+      if (link?.startsWith("preset_") && PRESETS[link.slice(7)]) {
+        doc().preset = link.slice(7);
+        history_.commit();
+      }
+      canvas.hidden = false;
+      $("empty").hidden = true;
+      if (media.kind === "photo") syncSource();
+      else {
+        const v = media.el;
+        $("timeline").hidden = false;
+        $("seek").max = v.duration;
+        v.onplay = videoLoop;
+        v.onpause = () => {
+          media?.music?.el.pause();
+          updateTime();
+        };
+        v.onseeked = () => {
+          paint();
+          updateTime();
+        };
+        updateTime();
+        if (v.duration > MAX_VIDEO_SECONDS) toast(`Экспортируется отрезок до ${MAX_VIDEO_SECONDS} с`);
+      }
+      panel();
+      sync();
+      fitPreview();
+    } catch (err) {
+      toast(err.message);
+      haptic("error");
+      $("file").value = "";
+    }
+  }
+  async function reset() {
+    if (busy || !media) return;
+    if (dirtyFlag && !await confirm("Закрыть без сохранения результата?")) return;
+    unload();
+    history_.reset(initialDoc());
+    panel();
+    sync();
+  }
+  $("extra").onchange = async (e) => {
+    const file = e.target.files[0];
+    e.target.value = "";
+    if (!file || !media) return;
+    try {
+      const bmp = await decodePhoto(file, 1024), id = uid();
+      images.set(id, bmp);
+      addObject({ id, type: "photo", size: 0.25 });
+    } catch {
+      toast("Не удалось открыть фото");
+    }
+  };
+  $("play").onclick = () => {
+    const v = media.el;
+    if (!v.paused) return v.pause();
+    if (media.music || doc().video.volume !== 1) ensureAudio();
+    v.play().then(syncMusic).catch(() => toast("Не удалось запустить видео"));
+  };
+  $("seek").oninput = (e) => {
+    media.el.currentTime = Number(e.target.value);
+  };
+  $("trimIn").onclick = () => {
+    const v = doc().video;
+    v.in = Math.min(media.el.currentTime, media.el.duration - 0.5);
+    if (v.out !== null && v.out <= v.in + 0.5) v.out = null;
+    updateTime();
+    commit();
+  };
+  $("trimOut").onclick = () => {
+    const v = doc().video;
+    v.out = Math.max(media.el.currentTime, v.in + 0.5);
+    updateTime();
+    commit();
+  };
+  function ensureAudio() {
+    const AC = window.AudioContext || window.webkitAudioContext;
+    if (!AC) return null;
+    if (!gains) {
+      audioCtx = new AC();
+      audioDest = audioCtx.createMediaStreamDestination();
+      const node = audioCtx.createGain();
+      audioCtx.createMediaElementSource(media.el).connect(node);
+      node.connect(audioDest);
+      node.connect(audioCtx.destination);
+      gains = { video: node, music: null };
+    }
+    if (media.music && !gains.music) {
+      gains.music = audioCtx.createGain();
+      musicNode = audioCtx.createMediaElementSource(media.music.el);
+      musicNode.connect(gains.music);
+      gains.music.connect(audioDest);
+      gains.music.connect(audioCtx.destination);
+    }
+    gains.video.gain.value = doc().video.volume;
+    if (gains.music) gains.music.gain.value = doc().video.music;
+    audioCtx.resume();
+    return audioDest.stream;
+  }
+  function syncMusic() {
+    const song = media?.music?.el;
+    if (!song) return;
+    song.currentTime = song.duration ? outTime() % song.duration : 0;
+    media.el.paused ? song.pause() : song.play().catch(() => {
+    });
+  }
+  function removeMusic() {
+    if (!media?.music) return;
+    media.music.el.pause();
+    URL.revokeObjectURL(media.music.url);
+    musicNode?.disconnect();
+    gains?.music?.disconnect();
+    if (gains) gains.music = null;
+    musicNode = null;
+    delete media.music;
+  }
+  $("music").onchange = (e) => {
+    const file = e.target.files[0];
+    e.target.value = "";
+    if (!file || media?.kind !== "video") return;
+    removeMusic();
+    const url = URL.createObjectURL(file), song = new Audio(url);
+    song.loop = true;
+    song.onerror = () => {
+      removeMusic();
+      panel();
+      toast("Этот аудиофайл не открывается");
+    };
+    media.music = { el: song, url, name: file.name };
+    ensureAudio();
+    syncMusic();
+    dirtyFlag = true;
+    panel();
+    sync();
+  };
+  var lock = (on) => ["panel", "tabs", "timeline", "close", "theme"].forEach((id) => $(id).inert = on);
+  async function doExport() {
+    if (!media || busy) return;
+    if (!STATIC && tg && !tg.initData) {
+      if (await confirm("В этом режиме боту можно отправить только настройки (приложение закроется). Отправить?"))
+        tg.sendData(JSON.stringify({ type: "recipe", preset: doc().preset, p: doc().p, fx: doc().fx }));
+      return;
+    }
+    busy = true;
+    lock(true);
+    sync();
+    const status = (text) => {
+      $("export").textContent = text;
+      progress(text);
+    };
+    let full = null;
+    try {
+      let blob, name;
+      status("Рендер…");
+      if (media.kind === "photo") {
+        full = await decodePhoto(media.file, renderer.maxSize);
+        const pw = media.w, ph = media.h, d = doc();
+        const big = createRetoucher(), turned = orientSource(full, d.orient);
+        media.w = turned.width;
+        media.h = turned.height;
+        try {
+          setSize(outputSize(4096));
+          renderer.upload(renderer.src, d.retouch.length ? big.render(turned, d.retouch, d.bgMode) : turned);
+          titleKey = "";
+          paintFull();
+          blob = await toBlob(canvas, "image/jpeg", 0.92);
+          name = "edit.jpg";
+        } finally {
+          media.w = pw;
+          media.h = ph;
+          big.free();
+          retouchKey = "";
+        }
+      } else {
+        const audio = ensureAudio();
+        media.music?.el.pause();
+        setSize(outputSize(1920));
+        abort = new AbortController();
+        blob = await recordVideo({
+          canvas,
+          video: media.el,
+          audio,
+          start: segments().find((s) => !s.off)?.from ?? doc().video.in,
+          end: trimEnd(),
+          speed: doc().video.speed,
+          skip: skipTarget,
+          onStart: () => {
+            const song = media.music?.el;
+            if (song) {
+              song.currentTime = 0;
+              song.play().catch(() => {
+              });
+            }
+          },
+          onFrame: () => paint(true),
+          onProgress: (p) => status(`Запись ${Math.round(p * 100)}%`),
+          signal: abort.signal
+        });
+        name = blob.type === "video/mp4" ? "edit.mp4" : "edit.webm";
+      }
+      await saveToLibrary(blob, name);
+      if (STATIC) showResult(blob, name);
+      else if (tg?.initData) {
+        await upload(blob, name, (p) => status(p < 1 ? `Загрузка ${Math.round(p * 100)}%` : "Обработка…"));
+        toast("Готово: результат отправлен в чат с ботом");
+      } else {
+        download(blob, name);
+        toast("Файл сохранён на устройство");
+      }
+      dirtyFlag = false;
+      haptic("success");
+    } catch (err) {
+      toast(err.message, 6e3);
+      haptic("error");
+    } finally {
+      media?.music?.el.pause();
+      full?.close();
+      busy = false;
+      abort = null;
+      lock(false);
+      $("export").textContent = "Экспорт";
+      progress(null);
+      renderer.freeTargets();
+      titleKey = "";
+      sync();
+      fitPreview();
+    }
+  }
+  async function saveToLibrary(blob, name) {
+    try {
+      const w = canvas.width, h = canvas.height, k = 240 / Math.max(w, h);
+      const c = el("canvas", { width: Math.round(w * k), height: Math.round(h * k) });
+      paint(true);
+      c.getContext("2d").drawImage(canvas, 0, 0, c.width, c.height);
+      await addWork(blob, name, c.toDataURL("image/jpeg", 0.7));
+    } catch {
+      toast("Не удалось сохранить в библиотеку: возможно, нет места");
+    }
+  }
+  async function showLibrary() {
+    let works = [];
+    try {
+      works = await listWorks();
+    } catch {
+      return toast("Библиотека недоступна в этом браузере");
+    }
+    $("gallery")?.remove();
+    const box = el("div", { id: "gallery" });
+    const items = works.map((w) => el(
+      "div",
+      { className: "work" },
+      el("button", { className: "shot", ariaLabel: "Открыть", onclick: () => showResult(workBlob(w), w.name) }, el("img", { src: w.thumb, alt: "" })),
+      el(
+        "div",
+        { className: "row" },
+        el("button", { textContent: "Изменить", onclick: () => {
+          box.remove();
+          openFile(new File([w.data], w.name, { type: w.type }));
+        } }),
+        el("button", { textContent: "🗑", ariaLabel: "Удалить", onclick: async () => {
+          if (await confirm("Удалить из библиотеки?")) {
+            await removeWork(w.id);
+            showLibrary();
+          }
+        } })
+      )
+    ));
+    box.append(
+      el("div", { className: "row" }, el("b", { textContent: `Библиотека (${works.length})` }), el("button", { textContent: "Закрыть", onclick: () => box.remove() })),
+      works.length ? el("div", { className: "grid" }, ...items) : hint("Здесь появятся ваши экспортированные фото и видео.")
+    );
+    $("app").append(box);
+  }
+  $("library").onclick = showLibrary;
+  function showResult(blob, name) {
+    const url = URL.createObjectURL(blob), isVideo = blob.type.startsWith("video/");
+    const preview = isVideo ? el("video", { src: url, controls: true, playsInline: true }) : el("img", { src: url, alt: "Результат" });
+    const file = new File([blob], name, { type: blob.type });
+    const close = () => {
+      box.remove();
+      URL.revokeObjectURL(url);
+    };
+    const buttons = [];
+    if (navigator.canShare?.({ files: [file] }))
+      buttons.push(el("button", {
+        className: "primary",
+        textContent: "Поделиться / сохранить",
+        onclick: () => navigator.share({ files: [file] }).catch((e) => e.name !== "AbortError" && toast("Не удалось поделиться, попробуйте «Скачать»"))
+      }));
+    buttons.push(
+      el("button", { textContent: "Скачать", onclick: () => download(blob, name) }),
+      el("button", { textContent: "Закрыть", onclick: close })
+    );
+    const box = el(
+      "div",
+      { id: "result" },
+      preview,
+      el("div", { className: "hint", textContent: isVideo ? "Если кнопки не сработали, откройте приложение в браузере телефона." : "Если кнопки не сработали, нажмите на фото и удерживайте." }),
+      el("div", { className: "row" }, ...buttons)
+    );
+    $("app").append(box);
+  }
+  $("undo").onclick = () => step(-1);
+  $("redo").onclick = () => step(1);
+  $("close").onclick = reset;
+  $("export").onclick = doExport;
+  $("theme").onclick = () => toast(`Тема: ${{ auto: "как в Telegram", dark: "тёмная", light: "светлая" }[cycleTheme()]}`, 1500);
+  for (const [type, on] of [["pointerdown", true], ["pointerup", false], ["pointercancel", false], ["pointerleave", false]])
+    $("compare").addEventListener(type, () => {
+      compare = on;
+      draw();
+    });
+  addEventListener("keydown", (e) => {
+    if ((e.ctrlKey || e.metaKey) && e.code === "KeyZ" && !e.target.matches("input[type=text]")) {
+      e.preventDefault();
+      step(e.shiftKey ? 1 : -1);
+    }
+  });
+  new ResizeObserver(fitPreview).observe($("stage"));
+  init({
+    onBack: () => {
+      if ($("result")) $("result").remove();
+      else if ($("gallery")) $("gallery").remove();
+      else if (tool) {
+        tool = null;
+        panel();
+      } else reset();
+    },
+    onActive: (active) => {
+      if (!active) {
+        flush();
+        abort?.abort();
+        media?.kind === "video" && media.el.pause();
+      } else draw();
+    },
+    onExport: doExport
+  });
+  panel();
+  sync();
+})();
+</script>
+</body>
+</html>
